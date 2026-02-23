@@ -140,7 +140,6 @@ const SEED_USERS: InsertUser[] = [
   { name: 'Naven McBay', email: 'naven.mcbay@dtcc.com', avatar: 'NM', currentRoleId: 4, managerId: 4 },
   { name: 'Stephanie Pinos', email: 'stephanie.pinos@dtcc.com', avatar: 'SP', currentRoleId: 13, managerId: null },
   { name: 'Balaji Sarathkumar', email: 'balaji.sarathkumar@dtcc.com', avatar: 'BS', currentRoleId: 9, managerId: 1 },
-  { name: 'Priya Mehta', email: 'priya.mehta@dtcc.com', avatar: 'PM', currentRoleId: 19, managerId: 1 },
 ];
 
 const SEED_ROLES = [
@@ -228,8 +227,6 @@ const SEED_USER_SKILLS: { userId: number; skills: Record<string, number> }[] = [
   { userId: 8, skills: { 'Trade Processing': 52, 'Settlement Operations': 48, 'Excel/VBA': 53, 'Communication': 48, 'Financial Markets': 43, 'Problem Solving': 50, 'Attention to Detail': 58, 'Regulatory Knowledge': 33, 'Data Analysis': 35, 'Project Management': 28 } },
   // Balaji Sarathkumar - Senior IT Security Analyst (PKI) aiming for Director, Cyber Defensive Operations
   { userId: 9, skills: { 'Cybersecurity': 68, 'PKI/Cryptography': 75, 'Linux': 62, 'Cloud (AWS/Azure)': 48, 'Regulatory Knowledge': 52, 'Communication': 48, 'Incident Response': 42, 'Python': 38, 'Automation': 53, 'Threat Intelligence': 35 } },
-  // Priya Mehta - Talent Sourcer, Senior Associate (HR) reporting to Gurvinder
-  { userId: 10, skills: { 'Talent Sourcing': 70, 'Communication': 65, 'Employee Relations': 50, 'Data Analysis': 45, 'Stakeholder Management': 48, 'Talent Management': 55, 'Attention to Detail': 58, 'Employer Branding': 48 } },
 ];
 
 const SEED_ACTIVITIES_BY_USER: { userId: number; activities: { name: string; type: string; skill: string; done: boolean }[] }[] = [
@@ -300,13 +297,6 @@ const SEED_ACTIVITIES_BY_USER: { userId: number; activities: { name: string; typ
     { name: 'AWS Cloud Practitioner Essentials', type: 'cert', skill: 'Cloud (AWS/Azure)', done: true },
     { name: 'Python for Cybersecurity Operations', type: 'course', skill: 'Python', done: false },
     { name: 'Threat Intelligence Fundamentals', type: 'course', skill: 'Threat Intelligence', done: false },
-  ]},
-  { userId: 10, activities: [
-    { name: 'SHRM-CP Certification Prep', type: 'cert', skill: 'Employee Relations', done: false },
-    { name: 'LinkedIn Recruiter Advanced Sourcing', type: 'course', skill: 'Talent Sourcing', done: true },
-    { name: 'DTCC Diversity Talent Pipeline Initiative', type: 'project', skill: 'Talent Sourcing', done: false },
-    { name: 'Employer Branding Strategy Workshop', type: 'course', skill: 'Employer Branding', done: false },
-    { name: 'Data-Driven Recruiting Analytics', type: 'course', skill: 'Data Analysis', done: true },
   ]},
 ];
 

@@ -10,6 +10,7 @@ export default function Roles() {
   const [, navigate] = useLocation();
   const [search, setSearch] = useState("");
   const [filterDept, setFilterDept] = useState("all");
+  const [filterTitle, setFilterTitle] = useState("all");
   const [selectedRole, setSelectedRole] = useState<number | null>(null);
 
   const { data: roles = [], isLoading } = useQuery({
@@ -18,13 +19,15 @@ export default function Roles() {
   });
 
   const depts = ["all", ...Array.from(new Set(roles.map((r: any) => r.dept)))];
+  const corporateTitles = ["all", ...Array.from(new Set(roles.map((r: any) => r.corporateTitle).filter(Boolean)))];
 
   const filteredRoles = roles.filter((r: any) => {
     const matchesSearch =
       r.title.toLowerCase().includes(search.toLowerCase()) ||
       r.dept.toLowerCase().includes(search.toLowerCase());
     const matchesDept = filterDept === "all" || r.dept === filterDept;
-    return matchesSearch && matchesDept;
+    const matchesTitle = filterTitle === "all" || r.corporateTitle === filterTitle;
+    return matchesSearch && matchesDept && matchesTitle;
   });
 
   const selectedRoleData = roles.find((r: any) => r.id === selectedRole);
@@ -61,18 +64,39 @@ export default function Roles() {
         />
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-8" data-testid="dept-filters">
-        {depts.map((dept: string) => (
-          <Button
-            key={dept}
-            variant={filterDept === dept ? "default" : "outline"}
-            className="rounded-full capitalize"
-            onClick={() => setFilterDept(dept)}
-            data-testid={`btn-filter-${dept}`}
-          >
-            {dept}
-          </Button>
-        ))}
+      <div className="space-y-3 mb-8">
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Department</div>
+          <div className="flex flex-wrap gap-2" data-testid="dept-filters">
+            {depts.map((dept: string) => (
+              <Button
+                key={dept}
+                variant={filterDept === dept ? "default" : "outline"}
+                className="rounded-full capitalize"
+                onClick={() => setFilterDept(dept)}
+                data-testid={`btn-filter-${dept}`}
+              >
+                {dept}
+              </Button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Corporate Title</div>
+          <div className="flex flex-wrap gap-2" data-testid="title-filters">
+            {corporateTitles.map((title: string) => (
+              <Button
+                key={title}
+                variant={filterTitle === title ? "default" : "outline"}
+                className="rounded-full capitalize"
+                onClick={() => setFilterTitle(title)}
+                data-testid={`btn-filter-title-${title}`}
+              >
+                {title}
+              </Button>
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">

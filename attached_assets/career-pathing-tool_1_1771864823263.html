@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTCC — Career Path Navigator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface2: #eef1f6;
+    --border: #d6dce8;
+    --teal: #00607a;
+    --teal-dim: #004f65;
+    --amber: #b45309;
+    --rose: #be123c;
+    --blue: #1d4ed8;
+    --text: #111827;
+    --text-muted: #6b7280;
+    --text-dim: #374151;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,96,122,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,96,122,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 40px;
+    border-bottom: 1px solid var(--border);
+    background: #ffffff;
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--teal); }
+
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 8px 16px 8px 8px;
+    font-size: 14px;
+  }
+
+  .avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #fff;
+  }
+
+  /* NAV TABS */
+  nav {
+    display: flex;
+    gap: 4px;
+    padding: 20px 40px 0;
+    border-bottom: 1px solid var(--border);
+    background: #ffffff;
+  }
+
+  .tab {
+    padding: 10px 20px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: var(--radius) var(--radius) 0 0;
+    transition: all 0.2s;
+    position: relative;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .tab:hover { color: var(--text-dim); background: var(--surface2); }
+
+  .tab.active {
+    color: var(--teal);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-bottom: 1px solid #ffffff;
+  }
+
+  .tab .tab-icon { font-size: 16px; }
+
+  /* MAIN CONTENT */
+  main { padding: 32px 40px; max-width: 1200px; }
+
+  .page { display: none; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* SECTION HEADINGS */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .section-sub {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  /* ROLE CARDS */
+  .role-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .role-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--teal);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .role-card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,96,122,0.1); }
+  .role-card:hover::before { opacity: 1; }
+  .role-card.selected { border-color: var(--teal); }
+  .role-card.selected::before { opacity: 1; }
+
+  .role-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+
+  .role-dept {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .level-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .level-1 { background: rgba(29,78,216,0.1); color: #1d4ed8; }
+  .level-2 { background: rgba(0,96,122,0.1); color: var(--teal); }
+  .level-3 { background: rgba(180,83,9,0.1); color: var(--amber); }
+  .level-4 { background: rgba(190,18,60,0.1); color: var(--rose); }
+
+  .role-skills {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .skill-tag {
+    padding: 3px 8px;
+    background: rgba(0,0,0,0.04);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* GAP ANALYSIS */
+  .current-role-display {
+    background: linear-gradient(135deg, rgba(0,96,122,0.07), rgba(29,78,216,0.07));
+    border: 1px solid rgba(0,96,122,0.2);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .role-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--teal), var(--blue));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  select, input {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  select:focus, input:focus { border-color: var(--teal); }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .form-group { margin-bottom: 16px; }
+
+  /* SKILL BAR */
+  .skill-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .skill-name {
+    width: 160px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .skill-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: var(--border);
+    border-radius: 50px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .skill-bar-current {
+    height: 100%;
+    border-radius: 50px;
+    background: var(--blue);
+    transition: width 0.6s cubic-bezier(.4,0,.2,1);
+  }
+
+  .skill-bar-required {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, transparent, rgba(0,212,170,0.4));
+    border-right: 2px solid var(--teal);
+    transition: width 0.6s;
+  }
+
+  .skill-pct {
+    font-size: 12px;
+    color: var(--text-muted);
+    width: 36px;
+    text-align: right;
+  }
+
+  .gap-badge {
+    padding: 2px 8px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 600;
+    width: 56px;
+    text-align: center;
+  }
+
+  .gap-met { background: rgba(0,96,122,0.1); color: var(--teal); }
+  .gap-close { background: rgba(180,83,9,0.1); color: var(--amber); }
+  .gap-far { background: rgba(190,18,60,0.1); color: var(--rose); }
+
+  /* SCORE RING */
+  .score-ring-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .score-ring {
+    position: relative;
+    width: 120px; height: 120px;
+  }
+
+  .score-ring svg { transform: rotate(-90deg); }
+
+  .score-num {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-num span:first-child {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--teal);
+  }
+
+  .score-num span:last-child {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .score-label {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--text-dim);
+    text-align: center;
+  }
+
+  /* PATH VISUALIZATION */
+  .path-canvas {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    overflow-x: auto;
+  }
+
+  .path-nodes {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    min-width: max-content;
+  }
+
+  .path-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  .path-node-box {
+    width: 140px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+    transition: all 0.2s;
+    position: relative;
+    z-index: 1;
+  }
+
+  .path-node-box.current-node {
+    border-color: var(--blue);
+    box-shadow: 0 0 16px rgba(29,78,216,0.15);
+  }
+
+  .path-node-box.target-node {
+    border-color: var(--teal);
+    box-shadow: 0 0 16px rgba(0,96,122,0.15);
+  }
+
+  .path-node-box.intermediate {
+    border-color: var(--amber);
+    opacity: 0.85;
+  }
+
+  .path-node-icon { font-size: 28px; margin-bottom: 8px; }
+  .path-node-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .path-node-time {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .path-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 12px;
+    position: relative;
+    z-index: 0;
+  }
+
+  .path-line {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--border), var(--teal-dim));
+    position: relative;
+  }
+
+  .path-line::after {
+    content: '›';
+    position: absolute;
+    right: -8px;
+    top: -9px;
+    color: var(--teal-dim);
+    font-size: 20px;
+  }
+
+  .path-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    white-space: nowrap;
+  }
+
+  /* PROGRESS TRACKER */
+  .progress-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    transition: all 0.2s;
+  }
+
+  .progress-item:hover { border-color: rgba(0,96,122,0.3); box-shadow: 0 2px 8px rgba(0,96,122,0.07); }
+
+  .progress-check {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .progress-check.done {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #000;
+    font-weight: 700;
+  }
+
+  .progress-info { flex: 1; }
+
+  .progress-name {
+    font-weight: 500;
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+
+  .progress-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .progress-type {
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .type-course { background: rgba(29,78,216,0.1); color: #1d4ed8; }
+  .type-cert { background: rgba(180,83,9,0.1); color: var(--amber); }
+  .type-project { background: rgba(0,96,122,0.1); color: var(--teal); }
+  .type-mentor { background: rgba(190,18,60,0.1); color: var(--rose); }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+
+  .stat-label { font-size: 12px; color: var(--text-muted); }
+
+  /* BUTTON */
+  .btn {
+    padding: 10px 22px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--teal);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: var(--teal-dim); transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+
+  .tag-teal { color: var(--teal); font-size: 12px; font-weight: 600; }
+  .tag-amber { color: var(--amber); font-size: 12px; }
+
+  /* SEARCH */
+  .search-wrap { position: relative; margin-bottom: 20px; }
+  .search-wrap input { padding-left: 36px; }
+  .search-icon {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+  .empty .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+
+  .flex { display: flex; }
+  .items-center { align-items: center; }
+  .gap-8 { gap: 8px; }
+  .gap-12 { gap: 12px; }
+  .mb-4 { margin-bottom: 4px; }
+  .mb-8 { margin-bottom: 8px; }
+  .mb-16 { margin-bottom: 16px; }
+  .mt-8 { margin-top: 8px; }
+  .mt-16 { margin-top: 16px; }
+  .ml-auto { margin-left: auto; }
+  .text-muted { color: var(--text-muted); font-size: 13px; }
+  .font-syne { font-family: 'Syne', sans-serif; font-weight: 700; }
+
+  @media (max-width: 768px) {
+    header, nav, main { padding-left: 20px; padding-right: 20px; }
+    .grid-2, .grid-3, .stats-bar { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="logo">
+      <img src="data:image/png;base64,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" alt="DTCC" style="height:36px;object-fit:contain;">
+    </div>
+    <div class="user-pill">
+      <div class="avatar">AJ</div>
+      Alex Johnson
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab active" onclick="showPage('roles')">
+      <span class="tab-icon">🗂️</span> Role Library
+    </button>
+    <button class="tab" onclick="showPage('gap')">
+      <span class="tab-icon">📊</span> Gap Analysis
+    </button>
+    <button class="tab" onclick="showPage('path')">
+      <span class="tab-icon">🗺️</span> Career Path
+    </button>
+    <button class="tab" onclick="showPage('progress')">
+      <span class="tab-icon">✅</span> Progress
+    </button>
+  </nav>
+
+  <main>
+
+    <!-- ===== ROLE LIBRARY ===== -->
+    <div id="page-roles" class="page active">
+      <div class="section-title">Role Library</div>
+      <p class="section-sub">Browse all roles across the organization. Click a role to see required skills.</p>
+
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="role-search" placeholder="Search roles, departments, skills..." oninput="filterRoles()">
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;" id="dept-filters">
+        <button class="btn btn-primary" onclick="filterDept('all',this)">All</button>
+        <button class="btn btn-ghost" onclick="filterDept('Engineering',this)">Engineering</button>
+        <button class="btn btn-ghost" onclick="filterDept('Product',this)">Product</button>
+        <button class="btn btn-ghost" onclick="filterDept('Design',this)">Design</button>
+        <button class="btn btn-ghost" onclick="filterDept('Data',this)">Data</button>
+        <button class="btn btn-ghost" onclick="filterDept('Leadership',this)">Leadership</button>
+      </div>
+
+      <div id="roles-grid" class="grid-3"></div>
+
+      <!-- Role detail modal area -->
+      <div id="role-detail" style="display:none;" class="card mt-16">
+        <div id="role-detail-content"></div>
+      </div>
+    </div>
+
+    <!-- ===== GAP ANALYSIS ===== -->
+    <div id="page-gap" class="page">
+      <div class="section-title">Skill Gap Analysis</div>
+      <p class="section-sub">See exactly what skills you need to develop for your target role.</p>
+
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <div class="card-title">⚙️ Configure Analysis</div>
+            <div class="form-group">
+              <label>Your Current Role</label>
+              <select id="gap-current" onchange="updateGapAnalysis()"></select>
+            </div>
+            <div class="form-group">
+              <label>Target Role</label>
+              <select id="gap-target" onchange="updateGapAnalysis()"></select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🎯 Your Skill Self-Assessment</div>
+            <p class="text-muted mb-16">Rate your current proficiency for relevant skills (0–100)</p>
+            <div id="self-assessment-skills"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="text-align:center;">
+            <div class="card-title" style="justify-content:center;">📈 Readiness Score</div>
+            <div class="score-ring-wrap">
+              <div class="score-ring">
+                <svg viewBox="0 0 120 120" width="120" height="120">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" stroke-width="10"/>
+                  <circle id="score-circle" cx="60" cy="60" r="52" fill="none" stroke="var(--teal)"
+                    stroke-width="10" stroke-linecap="round"
+                    stroke-dasharray="327" stroke-dashoffset="327"
+                    style="transition: stroke-dashoffset 0.8s cubic-bezier(.4,0,.2,1)"/>
+                </svg>
+                <div class="score-num">
+                  <span id="score-pct">0%</span>
+                  <span>Ready</span>
+                </div>
+              </div>
+              <div class="score-label" id="score-label">Select roles to calculate readiness</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📋 Skill Gap Breakdown</div>
+            <div id="gap-breakdown">
+              <div class="empty">
+                <div class="empty-icon">🎯</div>
+                <p>Select your current and target roles to see your gaps</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CAREER PATH ===== -->
+    <div id="page-path" class="page">
+      <div class="section-title">Career Path Visualization</div>
+      <p class="section-sub">Explore possible career trajectories from where you are to where you want to be.</p>
+
+      <div class="card mb-16">
+        <div class="card-title">🗺️ Configure Your Journey</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Starting Role</label>
+            <select id="path-from" onchange="buildPath()"></select>
+          </div>
+          <div class="form-group">
+            <label>Destination Role</label>
+            <select id="path-to" onchange="buildPath()"></select>
+          </div>
+        </div>
+      </div>
+
+      <div id="path-display">
+        <div class="empty">
+          <div class="empty-icon">🗺️</div>
+          <p>Select a start and destination role to see your career path</p>
+        </div>
+      </div>
+
+      <div id="path-insights" style="display:none;" class="grid-3 mt-16"></div>
+    </div>
+
+    <!-- ===== PROGRESS ===== -->
+    <div id="page-progress" class="page">
+      <div class="section-title">Learning Progress</div>
+      <p class="section-sub">Track your courses, certifications, and milestones on your career journey.</p>
+
+      <div class="stats-bar" id="progress-stats"></div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <div class="card-title" style="justify-content:space-between;">
+              📚 Learning Activities
+              <button class="btn btn-primary" onclick="showAddActivity()" style="font-size:12px;padding:6px 14px;">+ Add</button>
+            </div>
+            <div id="add-activity-form" style="display:none;margin-bottom:16px;padding:16px;background:var(--surface2);border-radius:8px;border:1px solid var(--border);">              <div class="form-group">
+                <label>Activity Name</label>
+                <input type="text" id="new-activity-name" placeholder="e.g. AWS Solutions Architect Exam">
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label>Type</label>
+                  <select id="new-activity-type">
+                    <option value="course">Course</option>
+                    <option value="cert">Certification</option>
+                    <option value="project">Project</option>
+                    <option value="mentor">Mentorship</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Target Skill</label>
+                  <select id="new-activity-skill"></select>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-primary" onclick="addActivity()" style="font-size:13px;">Save</button>
+                <button class="btn btn-ghost" onclick="hideAddActivity()" style="font-size:13px;">Cancel</button>
+              </div>
+            </div>
+            <div id="progress-list"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">🏆 Milestones</div>
+            <div id="milestones-list"></div>
+          </div>
+          <div class="card mt-16">
+            <div class="card-title">💡 Recommended Next Steps</div>
+            <div id="recommendations-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// =====================
+// DATA
+// =====================
+const ROLES = [
+  { id: 1, title: 'Junior Software Engineer', dept: 'Engineering', level: 1, icon: '💻', yrs: '0–2 yrs',
+    skills: { 'JavaScript': 50, 'Git': 40, 'HTML/CSS': 50, 'Problem Solving': 40, 'Communication': 40 },
+    desc: 'Entry-level engineer building features and fixing bugs under guidance.' },
+  { id: 2, title: 'Software Engineer', dept: 'Engineering', level: 2, icon: '⚙️', yrs: '2–4 yrs',
+    skills: { 'JavaScript': 70, 'Git': 65, 'System Design': 50, 'Python': 60, 'Communication': 60, 'Testing': 55 },
+    desc: 'Mid-level engineer owning features end-to-end with minimal oversight.' },
+  { id: 3, title: 'Senior Software Engineer', dept: 'Engineering', level: 3, icon: '🚀', yrs: '4–7 yrs',
+    skills: { 'JavaScript': 85, 'System Design': 75, 'Python': 75, 'Mentoring': 65, 'Architecture': 70, 'Testing': 70, 'Communication': 75 },
+    desc: 'Technical expert leading complex projects and mentoring juniors.' },
+  { id: 4, title: 'Staff Engineer', dept: 'Engineering', level: 4, icon: '🏗️', yrs: '7+ yrs',
+    skills: { 'System Design': 90, 'Architecture': 90, 'Mentoring': 85, 'Leadership': 80, 'Communication': 85, 'Strategy': 75 },
+    desc: 'Sets technical direction across multiple teams and teams.' },
+  { id: 5, title: 'Junior Product Manager', dept: 'Product', level: 1, icon: '📋', yrs: '0–2 yrs',
+    skills: { 'Roadmapping': 45, 'Communication': 55, 'Data Analysis': 40, 'User Research': 45, 'Prioritization': 40 },
+    desc: 'Assists PMs in managing features and gathering user feedback.' },
+  { id: 6, title: 'Product Manager', dept: 'Product', level: 2, icon: '🎯', yrs: '2–5 yrs',
+    skills: { 'Roadmapping': 70, 'Communication': 75, 'Data Analysis': 65, 'User Research': 70, 'Prioritization': 70, 'Stakeholder Mgmt': 65 },
+    desc: 'Owns product area, defines requirements, and drives delivery.' },
+  { id: 7, title: 'Senior PM', dept: 'Product', level: 3, icon: '🌟', yrs: '5–8 yrs',
+    skills: { 'Roadmapping': 85, 'Communication': 85, 'Strategy': 75, 'Data Analysis': 80, 'Leadership': 70, 'Stakeholder Mgmt': 85 },
+    desc: 'Defines product vision and strategy for a major product line.' },
+  { id: 8, title: 'UX Designer', dept: 'Design', level: 2, icon: '🎨', yrs: '1–3 yrs',
+    skills: { 'Figma': 70, 'User Research': 65, 'Prototyping': 65, 'Visual Design': 70, 'Communication': 60 },
+    desc: 'Designs user flows, wireframes, and prototypes for product features.' },
+  { id: 9, title: 'Senior UX Designer', dept: 'Design', level: 3, icon: '✏️', yrs: '3–6 yrs',
+    skills: { 'Figma': 85, 'User Research': 80, 'Prototyping': 80, 'Visual Design': 85, 'Design Systems': 75, 'Leadership': 65 },
+    desc: 'Leads design strategy and maintains the design system.' },
+  { id: 10, title: 'Data Analyst', dept: 'Data', level: 2, icon: '📊', yrs: '1–3 yrs',
+    skills: { 'SQL': 70, 'Python': 60, 'Data Visualization': 65, 'Statistics': 60, 'Communication': 60 },
+    desc: 'Analyzes data to provide actionable insights to business teams.' },
+  { id: 11, title: 'Data Scientist', dept: 'Data', level: 3, icon: '🔬', yrs: '3–6 yrs',
+    skills: { 'SQL': 80, 'Python': 85, 'Machine Learning': 75, 'Statistics': 80, 'Data Visualization': 75, 'Communication': 70 },
+    desc: 'Builds ML models and performs advanced statistical analysis.' },
+  { id: 12, title: 'Engineering Manager', dept: 'Leadership', level: 3, icon: '👥', yrs: '6+ yrs',
+    skills: { 'Leadership': 85, 'Mentoring': 85, 'Communication': 85, 'Strategy': 70, 'System Design': 70, 'Hiring': 70 },
+    desc: 'Manages a team of engineers, responsible for delivery and growth.' },
+];
+
+const ALL_SKILLS = [...new Set(ROLES.flatMap(r => Object.keys(r.skills)))].sort();
+
+// User state
+let userSkills = {};
+let selectedDept = 'all';
+let searchTerm = '';
+let activities = [
+  { id: 1, name: 'AWS Cloud Practitioner', type: 'cert', skill: 'Architecture', done: true },
+  { id: 2, name: 'Advanced SQL Bootcamp', type: 'course', skill: 'SQL', done: true },
+  { id: 3, name: 'System Design Interview Course', type: 'course', skill: 'System Design', done: false },
+  { id: 4, name: 'Leadership in Tech (Mentorship)', type: 'mentor', skill: 'Mentoring', done: false },
+  { id: 5, name: 'Side Project: Build a REST API', type: 'project', skill: 'Python', done: false },
+];
+
+// Init user skills with random baseline
+ALL_SKILLS.forEach(s => { userSkills[s] = Math.floor(Math.random() * 40) + 30; });
+
+// =====================
+// NAV
+// =====================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// =====================
+// ROLE LIBRARY
+// =====================
+function getLevelName(l) { return ['','Junior','Mid-Level','Senior','Staff/Principal'][l]; }
+function getLevelClass(l) { return ['','level-1','level-2','level-3','level-4'][l]; }
+
+function filterDept(dept, btn) {
+  selectedDept = dept;
+  document.querySelectorAll('#dept-filters .btn').forEach(b => b.className = 'btn btn-ghost');
+  btn.className = 'btn btn-primary';
+  renderRoles();
+}
+
+function filterRoles() {
+  searchTerm = document.getElementById('role-search').value.toLowerCase();
+  renderRoles();
+}
+
+function renderRoles() {
+  const filtered = ROLES.filter(r => {
+    const deptMatch = selectedDept === 'all' || r.dept === selectedDept;
+    const searchMatch = !searchTerm ||
+      r.title.toLowerCase().includes(searchTerm) ||
+      r.dept.toLowerCase().includes(searchTerm) ||
+      Object.keys(r.skills).some(s => s.toLowerCase().includes(searchTerm));
+    return deptMatch && searchMatch;
+  });
+
+  const grid = document.getElementById('roles-grid');
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="empty" style="grid-column:span 3"><div class="empty-icon">🔍</div><p>No roles match your search.</p></div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(r => `
+    <div class="role-card" onclick="showRoleDetail(${r.id})">
+      <div style="font-size:28px;margin-bottom:8px;">${r.icon}</div>
+      <div class="role-title">${r.title}</div>
+      <div class="role-dept">${r.dept}</div>
+      <span class="level-badge ${getLevelClass(r.level)}">${getLevelName(r.level)}</span>
+      <div class="role-skills">
+        ${Object.keys(r.skills).slice(0,4).map(s => `<span class="skill-tag">${s}</span>`).join('')}
+        ${Object.keys(r.skills).length > 4 ? `<span class="skill-tag">+${Object.keys(r.skills).length-4}</span>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function showRoleDetail(id) {
+  const r = ROLES.find(x => x.id === id);
+  const detail = document.getElementById('role-detail');
+  const content = document.getElementById('role-detail-content');
+
+  content.innerHTML = `
+    <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">
+      <div style="font-size:40px;">${r.icon}</div>
+      <div style="flex:1;">
+        <div class="font-syne" style="font-size:20px;">${r.title}</div>
+        <div style="color:var(--text-muted);font-size:13px;margin:4px 0 8px;">${r.dept} · ${r.yrs} experience · <span class="level-badge ${getLevelClass(r.level)}">${getLevelName(r.level)}</span></div>
+        <p style="font-size:14px;color:var(--text-dim);">${r.desc}</p>
+      </div>
+      <button class="btn btn-ghost" onclick="document.getElementById('role-detail').style.display='none'">✕ Close</button>
+    </div>
+    <div class="divider"></div>
+    <div class="card-title">Required Skills & Proficiency</div>
+    ${Object.entries(r.skills).map(([skill, req]) => {
+      const current = userSkills[skill] || 0;
+      const met = current >= req;
+      return `
+        <div class="skill-row">
+          <div class="skill-name">${skill}</div>
+          <div class="skill-bar-wrap">
+            <div class="skill-bar-current" style="width:${current}%"></div>
+            <div class="skill-bar-required" style="width:${req}%"></div>
+          </div>
+          <div class="skill-pct">${req}%</div>
+          <span class="gap-badge ${met ? 'gap-met' : current >= req*0.7 ? 'gap-close' : 'gap-far'}">${met ? '✓ Met' : current >= req*0.7 ? 'Close' : 'Gap'}</span>
+        </div>
+      `;
+    }).join('')}
+    <p style="font-size:12px;color:var(--text-muted);margin-top:8px;"><span style="display:inline-block;width:12px;height:4px;background:var(--blue);border-radius:2px;margin-right:4px;vertical-align:middle;"></span>Your level &nbsp; <span style="display:inline-block;width:12px;height:4px;background:var(--teal);border-radius:2px;margin-right:4px;vertical-align:middle;"></span>Required</p>
+  `;
+  detail.style.display = 'block';
+  detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// =====================
+// GAP ANALYSIS
+// =====================
+function populateSelects() {
+  const opts = ROLES.map(r => `<option value="${r.id}">${r.icon} ${r.title}</option>`).join('');
+  ['gap-current', 'gap-target', 'path-from', 'path-to'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = `<option value="">-- Select a role --</option>` + opts;
+  });
+  ['gap-current'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = 2; // default: Software Engineer
+  });
+
+  const skillOpts = ALL_SKILLS.map(s => `<option value="${s}">${s}</option>`).join('');
+  document.getElementById('new-activity-skill').innerHTML = skillOpts;
+}
+
+function updateGapAnalysis() {
+  const currentId = parseInt(document.getElementById('gap-current').value);
+  const targetId = parseInt(document.getElementById('gap-target').value);
+
+  if (!currentId || !targetId || currentId === targetId) {
+    renderSelfAssessment([]);
+    document.getElementById('gap-breakdown').innerHTML = '<div class="empty"><div class="empty-icon">🎯</div><p>Select two different roles to see your gaps</p></div>';
+    updateScoreRing(0, 'Select roles to calculate readiness');
+    return;
+  }
+
+  const target = ROLES.find(r => r.id === targetId);
+  const skills = Object.keys(target.skills);
+  renderSelfAssessment(skills);
+  renderGapBreakdown(target);
+}
+
+function renderSelfAssessment(skills) {
+  const container = document.getElementById('self-assessment-skills');
+  if (!skills.length) { container.innerHTML = '<p class="text-muted">Select roles above to rate your skills.</p>'; return; }
+
+  container.innerHTML = skills.map(s => `
+    <div class="skill-row" style="margin-bottom:18px;flex-wrap:wrap;gap:8px;">
+      <div class="skill-name" style="width:140px;">${s}</div>
+      <input type="range" min="0" max="100" value="${userSkills[s] || 0}"
+        oninput="updateSkill('${s}', this.value); document.getElementById('val-${s}').textContent=this.value+'%'"
+        style="flex:1;accent-color:var(--teal);min-width:100px;">
+      <span id="val-${s}" style="font-size:13px;color:var(--teal);width:36px;text-align:right;">${userSkills[s]||0}%</span>
+    </div>
+  `).join('');
+}
+
+function updateSkill(skill, val) {
+  userSkills[skill] = parseInt(val);
+  const targetId = parseInt(document.getElementById('gap-target').value);
+  if (targetId) {
+    const target = ROLES.find(r => r.id === targetId);
+    renderGapBreakdown(target);
+  }
+}
+
+function renderGapBreakdown(target) {
+  const skills = Object.entries(target.skills);
+  let metCount = 0;
+
+  const rows = skills.map(([skill, req]) => {
+    const current = userSkills[skill] || 0;
+    const met = current >= req;
+    const close = current >= req * 0.7;
+    if (met) metCount++;
+    const statusClass = met ? 'gap-met' : close ? 'gap-close' : 'gap-far';
+    const statusLabel = met ? '✓ Met' : close ? 'Close' : 'Gap';
+    return `
+      <div class="skill-row">
+        <div class="skill-name" style="font-size:13px;">${skill}</div>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar-current" style="width:${current}%"></div>
+          <div class="skill-bar-required" style="width:${req}%"></div>
+        </div>
+        <span class="gap-badge ${statusClass}">${statusLabel}</span>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('gap-breakdown').innerHTML = rows +
+    `<p style="font-size:12px;color:var(--text-muted);margin-top:12px;">
+      <span style="display:inline-block;width:12px;height:4px;background:var(--blue);border-radius:2px;margin-right:4px;vertical-align:middle;"></span>You &nbsp;
+      <span style="display:inline-block;width:12px;height:4px;background:var(--teal);border-radius:2px;margin-right:4px;vertical-align:middle;"></span>Required
+    </p>`;
+
+  const score = Math.round((metCount / skills.length) * 100);
+  const label = score >= 80 ? '🎉 You\'re nearly ready!' : score >= 50 ? '📈 Making good progress' : '🌱 You\'ve got a journey ahead';
+  updateScoreRing(score, label);
+}
+
+function updateScoreRing(score, label) {
+  const circumference = 327;
+  const offset = circumference - (score / 100) * circumference;
+  document.getElementById('score-circle').style.strokeDashoffset = offset;
+  document.getElementById('score-pct').textContent = score + '%';
+  document.getElementById('score-label').textContent = label;
+  const color = score >= 80 ? 'var(--teal)' : score >= 50 ? 'var(--amber)' : 'var(--rose)';  document.getElementById('score-circle').style.stroke = color;
+  document.getElementById('score-pct').style.color = color;
+}
+
+// =====================
+// CAREER PATH
+// =====================
+function buildPath() {
+  const fromId = parseInt(document.getElementById('path-from').value);
+  const toId = parseInt(document.getElementById('path-to').value);
+  const display = document.getElementById('path-display');
+  const insights = document.getElementById('path-insights');
+
+  if (!fromId || !toId || fromId === toId) {
+    display.innerHTML = '<div class="empty"><div class="empty-icon">🗺️</div><p>Select a start and destination role to see your path</p></div>';
+    insights.style.display = 'none';
+    return;
+  }
+
+  const from = ROLES.find(r => r.id === fromId);
+  const to = ROLES.find(r => r.id === toId);
+
+  // Build simple path with intermediary steps
+  const path = buildPathNodes(from, to);
+
+  display.innerHTML = `
+    <div class="path-canvas">
+      <div class="path-nodes">
+        ${path.map((node, i) => `
+          <div class="path-node">
+            <div class="path-node-box ${i === 0 ? 'current-node' : i === path.length-1 ? 'target-node' : 'intermediate'}">
+              <div class="path-node-icon">${node.icon}</div>
+              <div class="path-node-title">${node.title}</div>
+              <div class="path-node-time">${node.yrs}</div>
+              ${i === 0 ? '<div style="font-size:10px;color:var(--blue);margin-top:4px;font-weight:600;">YOU ARE HERE</div>' : ''}
+              ${i === path.length-1 ? '<div style="font-size:10px;color:var(--teal);margin-top:4px;font-weight:600;">GOAL</div>' : ''}
+            </div>
+          </div>
+          ${i < path.length-1 ? `
+            <div class="path-arrow">
+              <div class="path-line"></div>
+              <div class="path-label">~${1 + i} yr${i > 0 ? 's' : ''}</div>
+            </div>
+          ` : ''}
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  const toSkillsArr = Object.entries(to.skills);
+  const fromSkillsArr = Object.entries(from.skills);
+  const newSkills = toSkillsArr.filter(([s]) => !from.skills[s]);
+  const upgradeSkills = toSkillsArr.filter(([s, v]) => from.skills[s] && from.skills[s] < v);
+  const totalGapPoints = toSkillsArr.reduce((a, [s, req]) => a + Math.max(0, req - (from.skills[s] || 0)), 0);
+  const est = path.length <= 2 ? '1–2 years' : path.length === 3 ? '2–4 years' : '4–6 years';
+
+  insights.style.display = 'grid';
+  insights.innerHTML = `
+    <div class="card">
+      <div class="card-title">⏱ Estimated Timeline</div>
+      <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--teal);">${est}</div>
+      <p class="text-muted" style="margin-top:8px;">Based on typical progression for this career path</p>
+    </div>
+    <div class="card">
+      <div class="card-title">🆕 New Skills to Build</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${newSkills.length ? newSkills.map(([s]) => `<span class="skill-tag" style="border-color:var(--rose);color:var(--rose);">${s}</span>`).join('') : '<p class="text-muted">No completely new skills needed!</p>'}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📈 Skills to Upgrade</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${upgradeSkills.length ? upgradeSkills.map(([s]) => `<span class="skill-tag" style="border-color:var(--amber);color:var(--amber);">${s}</span>`).join('') : '<p class="text-muted">All shared skills are already sufficient!</p>'}
+      </div>
+    </div>
+  `;
+}
+
+function buildPathNodes(from, to) {
+  if (from.dept === to.dept) {
+    // Same dept: find intermediaries
+    const path = [from];
+    const intermediaries = ROLES.filter(r =>
+      r.dept === from.dept &&
+      r.level > from.level &&
+      r.level < to.level
+    ).sort((a,b) => a.level - b.level);
+    path.push(...intermediaries, to);
+    return path;
+  } else {
+    // Cross-dept: show direct with a note
+    return [from, to];
+  }
+}
+
+// =====================
+// PROGRESS
+// =====================
+function renderProgress() {
+  const done = activities.filter(a => a.done).length;
+  const total = activities.length;
+  const pct = total ? Math.round((done/total)*100) : 0;
+
+  document.getElementById('progress-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">Total Activities</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--teal);">${done}</div><div class="stat-label">Completed</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--amber);">${total - done}</div><div class="stat-label">In Progress</div></div>
+    <div class="stat-card"><div class="stat-num">${pct}%</div><div class="stat-label">Completion Rate</div></div>
+  `;
+
+  const typeClass = { course:'type-course', cert:'type-cert', project:'type-project', mentor:'type-mentor' };
+  const typeLabel = { course:'Course', cert:'Certification', project:'Project', mentor:'Mentorship' };
+
+  document.getElementById('progress-list').innerHTML = activities.map(a => `
+    <div class="progress-item">
+      <div class="progress-check ${a.done ? 'done' : ''}" onclick="toggleActivity(${a.id})">
+        ${a.done ? '✓' : ''}
+      </div>
+      <div class="progress-info">
+        <div class="progress-name" style="${a.done ? 'text-decoration:line-through;color:var(--text-muted)' : ''}">${a.name}</div>
+        <div class="progress-meta">Skill: ${a.skill}</div>
+      </div>
+      <span class="progress-type ${typeClass[a.type]}">${typeLabel[a.type]}</span>
+    </div>
+  `).join('');
+
+  const milestones = [
+    { icon: '🌱', label: 'Started your journey', done: true },
+    { icon: '📚', label: 'Complete 3 learning activities', done: done >= 3 },
+    { icon: '🏆', label: 'Achieve 80% readiness score', done: false },
+    { icon: '🚀', label: 'Complete all planned activities', done: done === total && total > 0 },
+  ];
+
+  document.getElementById('milestones-list').innerHTML = milestones.map(m => `
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:24px;">${m.icon}</span>
+      <span style="font-size:14px;${m.done ? 'color:var(--teal)' : 'color:var(--text-muted)'};">${m.label}</span>
+      ${m.done ? '<span style="margin-left:auto;color:var(--teal);font-size:16px;">✓</span>' : ''}
+    </div>
+  `).join('');
+
+  document.getElementById('recommendations-list').innerHTML = `
+    <div style="padding:12px 0;border-bottom:1px solid var(--border);">
+      <div style="font-size:14px;margin-bottom:2px;">🎯 Use the Gap Analysis tab to find your top skills to develop</div>
+      <div class="text-muted">Tailor your learning to your target role</div>
+    </div>
+    <div style="padding:12px 0;border-bottom:1px solid var(--border);">
+      <div style="font-size:14px;margin-bottom:2px;">📖 System Design Interview Prep</div>
+      <div class="text-muted">High-impact for Engineering career paths</div>
+    </div>
+    <div style="padding:12px 0;">
+      <div style="font-size:14px;margin-bottom:2px;">🤝 Find a mentor in your target role</div>
+      <div class="text-muted">Mentorship accelerates career growth significantly</div>
+    </div>
+  `;
+}
+
+function toggleActivity(id) {
+  const a = activities.find(x => x.id === id);
+  if (a) { a.done = !a.done; renderProgress(); }
+}
+
+function showAddActivity() {
+  document.getElementById('add-activity-form').style.display = 'block';
+}
+
+function hideAddActivity() {
+  document.getElementById('add-activity-form').style.display = 'none';
+}
+
+function addActivity() {
+  const name = document.getElementById('new-activity-name').value.trim();
+  const type = document.getElementById('new-activity-type').value;
+  const skill = document.getElementById('new-activity-skill').value;
+  if (!name) { alert('Please enter an activity name.'); return; }
+  activities.push({ id: Date.now(), name, type, skill, done: false });
+  document.getElementById('new-activity-name').value = '';
+  hideAddActivity();
+  renderProgress();
+}
+
+// =====================
+// INIT
+// =====================
+function init() {
+  renderRoles();
+  populateSelects();
+  renderProgress();
+  // Default gap analysis setup
+  setTimeout(() => {
+    document.getElementById('gap-current').value = 2;
+    document.getElementById('gap-target').value = 3;
+    updateGapAnalysis();
+  }, 100);
+}
+
+init();
+</script>
+</body>
+</html>

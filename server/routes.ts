@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertRoleSchema, insertActivitySchema } from "@shared/schema";
+import { getMentorResponse } from "./mentor";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -119,6 +120,67 @@ export async function registerRoutes(
       return { ...member, skills, activities: memberActivities, role };
     }));
     res.json(teamData);
+  });
+
+  app.post("/api/mentor/chat", async (req, res) => {
+    try {
+      const { userId, messages, targetRoleId } = req.body;
+      if (!userId || !messages || !Array.isArray(messages)) {
+        return res.status(400).json({ message: "userId and messages required" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) return res.status(404).json({ message: "User not found" });
+
+      const userSkillsData = await storage.getUserSkills(userId);
+      const userSkills: Record<string, number> = {};
+      userSkillsData.forEach((s: any) => { userSkills[s.skillName] = s.level; });
+
+      let currentRole = null;
+      if (user.currentRoleId) {
+        const r = await storage.getRole(user.currentRoleId);
+        if (r) currentRole = { title: r.title, department: r.dept, level: r.level, skills: r.skills as Record<string, number> };
+      }
+
+      let targetRole = null;
+      if (targetRoleId) {
+        const r = await storage.getRole(targetRoleId);
+        if (r) targetRole = { title: r.title, department: r.dept, level: r.level, skills: r.skills as Record<string, number> };
+      }
+
+      const gaps: { skill: string; current: number; required: number; gap: number; priority: string }[] = [];
+      if (targetRole) {
+        for (const [skill, req] of Object.entries(targetRole.skills)) {
+          const current = userSkills[skill] || 0;
+          const gap = Math.max(0, req - current);
+          const pct = req > 0 ? (current / req) * 100 : 100;
+          let priority = "Met";
+          if (current < req) {
+            if (pct < 50) priority = "High";
+            else if (pct < 80) priority = "Medium";
+            else priority = "Low";
+          }
+          gaps.push({ skill, current, required: req, gap, priority });
+        }
+        gaps.sort((a, b) => b.gap - a.gap);
+      }
+
+      const activities = await storage.getActivities(userId);
+
+      const reply = await getMentorResponse(messages, {
+        userName: user.name,
+        currentRole,
+        targetRole,
+        userSkills,
+        activities: activities.map((a: any) => ({ name: a.name, type: a.type, skill: a.skill, done: a.done })),
+        gaps,
+      });
+
+      res.json({ reply });
+    } catch (error: any) {
+      console.error("Mentor chat error:", error);
+      res.status(500).json({ message: error.message || "Failed to get mentor response" });
+    }
   });
 
   return httpServer;

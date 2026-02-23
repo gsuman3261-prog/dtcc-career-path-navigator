@@ -45,6 +45,13 @@ export const api = {
     getMembers: (userId: number) => fetchJSON<any[]>(`/users/${userId}/team?_t=${Date.now()}`),
     getOpenRoles: (userId: number) => fetchJSON<any[]>(`/users/${userId}/open-roles`),
   },
+  mentor: {
+    chat: (userId: number, messages: { role: "user" | "assistant"; content: string }[], targetRoleId?: number) =>
+      fetchJSON<{ reply: string }>("/mentor/chat", {
+        method: "POST",
+        body: JSON.stringify({ userId, messages, targetRoleId }),
+      }),
+  },
   activities: {
     list: (userId: number) => fetchJSON<any[]>(`/users/${userId}/activities`),
     create: (userId: number, data: { name: string; type: string; skill: string; done?: boolean }) =>

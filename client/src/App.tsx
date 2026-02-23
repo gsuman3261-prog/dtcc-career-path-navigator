@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { UserProvider } from "@/lib/user-context";
 import NotFound from "@/pages/not-found";
 import { Layout } from "@/components/layout";
+import { MentorChat } from "@/components/mentor-chat";
 
 import Roles from "@/pages/roles";
 import GapAnalysis from "@/pages/gap-analysis";
@@ -39,6 +40,7 @@ function App() {
         <UserProvider>
           <Toaster />
           <Router />
+          <MentorChat />
         </UserProvider>
       </TooltipProvider>
     </QueryClientProvider>

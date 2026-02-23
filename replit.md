@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a **Career Path Navigator** application for DTCC (Depository Trust & Clearing Corporation) that helps employees explore career trajectories, analyze skill gaps, and track professional development progress. The app allows users to browse organizational roles, compare their current skills against target role requirements, visualize career paths between roles, and manage learning activities. Managers can view a Team Dashboard showing their direct reports' skill gaps and recommend training courses. A **Virtual Mentor AI** (powered by OpenAI) provides personalized career advice based on the user's profile, skills, gaps, and learning activities.
+This is a **Career Path Navigator** application for DTCC (Depository Trust & Clearing Corporation) that helps employees explore career trajectories, analyze skill gaps, and track professional development progress. The app allows users to browse organizational roles, compare their current skills against target role requirements, visualize career paths between roles, and manage learning activities. Managers can view a Team Dashboard showing their direct reports' skill gaps and recommend training courses. A **Virtual Mentor AI** (powered by Azure OpenAI / Microsoft Copilot) provides personalized career advice based on the user's profile, skills, gaps, and learning activities.
 
 The application is a full-stack TypeScript project with a React frontend and Express backend, using PostgreSQL for data persistence.
 

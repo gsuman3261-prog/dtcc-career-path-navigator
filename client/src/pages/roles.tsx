@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation, useSearch } from "wouter";
 import { api } from "@/lib/api";
 import { useUser } from "@/lib/user-context";
-import { Search, Target } from "lucide-react";
+import { Search, Target, ArrowUp } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -230,6 +230,21 @@ export default function Roles() {
                         <div className="text-xs text-muted-foreground w-8 text-right">{req}%</div>
                       </div>
                     ))}
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-border flex justify-center">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedRole(null);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                      className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+                      data-testid="btn-back-to-top"
+                    >
+                      <ArrowUp className="w-4 h-4" />
+                      Back to Top
+                    </button>
                   </div>
                 </div>
               )}

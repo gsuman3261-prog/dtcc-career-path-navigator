@@ -152,83 +152,6 @@ export default function TeamDashboard() {
       </div>
 
       <div className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-red-500" />
-            Team Skill Gaps & Recommended Training
-          </h2>
-          <Select value={selectedSkillFilter} onValueChange={setSelectedSkillFilter}>
-            <SelectTrigger className="w-[200px]" data-testid="select-skill-filter">
-              <SelectValue placeholder="Filter by skill" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Skills</SelectItem>
-              {uniqueSkills.map(skill => (
-                <SelectItem key={skill} value={skill}>{skill}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="divide-y divide-border">
-          {(selectedSkillFilter === "all" ? teamSkillAnalysis.gaps : teamSkillAnalysis.gaps.filter(g => g.name === selectedSkillFilter)).length === 0 ? (
-            <div className="px-6 py-8 text-center text-muted-foreground">
-              {selectedSkillFilter === "all" ? "No significant skill gaps found across the team!" : `No gaps found for "${selectedSkillFilter}".`}
-            </div>
-          ) : (
-            (selectedSkillFilter === "all" ? teamSkillAnalysis.gaps : teamSkillAnalysis.gaps.filter(g => g.name === selectedSkillFilter)).map((gap) => {
-              const courses = getCoursesForSkill(gap.name);
-              return (
-                <div key={gap.name} className="px-6 py-4" data-testid={`gap-row-${gap.name}`}>
-                  <div className="flex items-center justify-between mb-3">
-                    <div>
-                      <span className="font-semibold text-sm">{gap.name}</span>
-                      <span className="ml-3 text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-medium">
-                        Avg gap: {gap.avgGap}%
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2 mb-3">
-                    {gap.members.map((m, i) => (
-                      <div key={i} className="flex items-center gap-1.5 bg-secondary rounded-full px-2.5 py-1 text-xs">
-                        <Avatar className="w-5 h-5 rounded-full border border-primary/20 bg-gradient-to-br from-primary to-accent">
-                          <AvatarFallback className="text-[8px] text-primary-foreground font-bold bg-transparent">{m.avatar}</AvatarFallback>
-                        </Avatar>
-                        <span>{m.name.split(' ')[0]}</span>
-                        <span className="text-muted-foreground">({m.level}%)</span>
-                      </div>
-                    ))}
-                  </div>
-                  {courses.length > 0 && (
-                    <div className="mt-2 space-y-1.5">
-                      <div className="text-xs font-medium text-muted-foreground flex items-center gap-1">
-                        <BookOpen className="w-3.5 h-3.5" /> Recommended Courses
-                      </div>
-                      {courses.map((course: any) => (
-                        <a
-                          key={course.id}
-                          href={course.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center justify-between bg-blue-50/50 hover:bg-blue-50 rounded-lg px-3 py-2 text-xs transition-colors group"
-                          data-testid={`link-course-${course.id}`}
-                        >
-                          <div>
-                            <span className="font-medium text-foreground">{course.name}</span>
-                            <span className="text-muted-foreground ml-2">{course.provider} · {course.duration} · {course.level}</span>
-                          </div>
-                          <ExternalLink className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
-
-      <div className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-border">
           <h2 className="font-display text-lg font-bold flex items-center gap-2">
             <Users className="w-5 h-5 text-primary" />
@@ -334,6 +257,83 @@ export default function TeamDashboard() {
               </div>
             );
           })}
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden">
+        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
+          <h2 className="font-display text-lg font-bold flex items-center gap-2">
+            <AlertTriangle className="w-5 h-5 text-red-500" />
+            Team Skill Gaps & Recommended Training
+          </h2>
+          <Select value={selectedSkillFilter} onValueChange={setSelectedSkillFilter}>
+            <SelectTrigger className="w-[200px]" data-testid="select-skill-filter">
+              <SelectValue placeholder="Filter by skill" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Skills</SelectItem>
+              {uniqueSkills.map(skill => (
+                <SelectItem key={skill} value={skill}>{skill}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="divide-y divide-border">
+          {(selectedSkillFilter === "all" ? teamSkillAnalysis.gaps : teamSkillAnalysis.gaps.filter(g => g.name === selectedSkillFilter)).length === 0 ? (
+            <div className="px-6 py-8 text-center text-muted-foreground">
+              {selectedSkillFilter === "all" ? "No significant skill gaps found across the team!" : `No gaps found for "${selectedSkillFilter}".`}
+            </div>
+          ) : (
+            (selectedSkillFilter === "all" ? teamSkillAnalysis.gaps : teamSkillAnalysis.gaps.filter(g => g.name === selectedSkillFilter)).map((gap) => {
+              const courses = getCoursesForSkill(gap.name);
+              return (
+                <div key={gap.name} className="px-6 py-4" data-testid={`gap-row-${gap.name}`}>
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <span className="font-semibold text-sm">{gap.name}</span>
+                      <span className="ml-3 text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-medium">
+                        Avg gap: {gap.avgGap}%
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2 mb-3">
+                    {gap.members.map((m, i) => (
+                      <div key={i} className="flex items-center gap-1.5 bg-secondary rounded-full px-2.5 py-1 text-xs">
+                        <Avatar className="w-5 h-5 rounded-full border border-primary/20 bg-gradient-to-br from-primary to-accent">
+                          <AvatarFallback className="text-[8px] text-primary-foreground font-bold bg-transparent">{m.avatar}</AvatarFallback>
+                        </Avatar>
+                        <span>{m.name.split(' ')[0]}</span>
+                        <span className="text-muted-foreground">({m.level}%)</span>
+                      </div>
+                    ))}
+                  </div>
+                  {courses.length > 0 && (
+                    <div className="mt-2 space-y-1.5">
+                      <div className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                        <BookOpen className="w-3.5 h-3.5" /> Recommended Courses
+                      </div>
+                      {courses.map((course: any) => (
+                        <a
+                          key={course.id}
+                          href={course.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-between bg-blue-50/50 hover:bg-blue-50 rounded-lg px-3 py-2 text-xs transition-colors group"
+                          data-testid={`link-course-${course.id}`}
+                        >
+                          <div>
+                            <span className="font-medium text-foreground">{course.name}</span>
+                            <span className="text-muted-foreground ml-2">{course.provider} · {course.duration} · {course.level}</span>
+                          </div>
+                          <ExternalLink className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
         </div>
       </div>
     </div>

@@ -1,5 +1,3 @@
-import { queryClient } from "./queryClient";
-
 const API_BASE = "/api";
 
 async function fetchJSON<T>(url: string, options?: RequestInit): Promise<T> {
@@ -15,22 +13,26 @@ async function fetchJSON<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  users: {
+    list: () => fetchJSON<any[]>("/users"),
+    get: (id: number) => fetchJSON<any>(`/users/${id}`),
+  },
   roles: {
     list: () => fetchJSON<any[]>("/roles"),
     get: (id: number) => fetchJSON<any>(`/roles/${id}`),
   },
   userSkills: {
-    list: () => fetchJSON<any[]>("/user-skills"),
-    upsert: (skillName: string, level: number) =>
-      fetchJSON<any>("/user-skills", {
+    list: (userId: number) => fetchJSON<any[]>(`/users/${userId}/skills`),
+    upsert: (userId: number, skillName: string, level: number) =>
+      fetchJSON<any>(`/users/${userId}/skills`, {
         method: "POST",
         body: JSON.stringify({ skillName, level }),
       }),
   },
   activities: {
-    list: () => fetchJSON<any[]>("/activities"),
-    create: (data: { name: string; type: string; skill: string; done?: boolean }) =>
-      fetchJSON<any>("/activities", {
+    list: (userId: number) => fetchJSON<any[]>(`/users/${userId}/activities`),
+    create: (userId: number, data: { name: string; type: string; skill: string; done?: boolean }) =>
+      fetchJSON<any>(`/users/${userId}/activities`, {
         method: "POST",
         body: JSON.stringify({ ...data, done: data.done ?? false }),
       }),

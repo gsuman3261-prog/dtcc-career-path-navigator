@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { queryClient } from "@/lib/queryClient";
+import { useUser } from "@/lib/user-context";
 import { CheckCircle2, Circle, Plus, GraduationCap, Award, Briefcase, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,25 +10,27 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function Progress() {
+  const { currentUserId } = useUser();
   const [showForm, setShowForm] = useState(false);
   const [newName, setNewName] = useState("");
   const [newType, setNewType] = useState("course");
   const [newSkill, setNewSkill] = useState("React");
 
   const { data: activities = [], isLoading } = useQuery({
-    queryKey: ["/api/activities"],
-    queryFn: api.activities.list,
+    queryKey: ["/api/activities", currentUserId],
+    queryFn: () => api.activities.list(currentUserId),
   });
 
   const toggleMutation = useMutation({
     mutationFn: (id: number) => api.activities.toggle(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/activities"] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/activities", currentUserId] }),
   });
 
   const createMutation = useMutation({
-    mutationFn: api.activities.create,
+    mutationFn: (data: { name: string; type: string; skill: string; done?: boolean }) =>
+      api.activities.create(currentUserId, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/activities"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/activities", currentUserId] });
       setShowForm(false);
       setNewName("");
     },

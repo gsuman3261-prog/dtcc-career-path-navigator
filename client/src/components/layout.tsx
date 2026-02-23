@@ -1,9 +1,17 @@
 import { Link, useLocation } from "wouter";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { FolderGit2, ChartBar, Map, CheckCircle2 } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { FolderGit2, ChartBar, Map, CheckCircle2, ChevronDown } from "lucide-react";
+import { useUser } from "@/lib/user-context";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const { currentUser, users, setCurrentUserId } = useUser();
 
   const tabs = [
     { href: "/", label: "Role Library", icon: FolderGit2 },
@@ -18,12 +26,39 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="font-display font-extrabold text-2xl tracking-tight">
           DTCC <span className="text-primary">— Career Path Navigator</span>
         </div>
-        <div className="flex items-center gap-3 bg-secondary border border-border rounded-full py-1.5 pl-1.5 pr-4 text-sm font-medium">
-          <Avatar className="w-8 h-8 rounded-full border border-primary/20 bg-gradient-to-br from-primary to-accent">
-            <AvatarFallback className="text-xs text-primary-foreground font-bold bg-transparent">AJ</AvatarFallback>
-          </Avatar>
-          Alex Johnson
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="flex items-center gap-3 bg-secondary border border-border rounded-full py-1.5 pl-1.5 pr-4 text-sm font-medium hover:border-primary/40 transition-colors cursor-pointer" data-testid="btn-user-switcher">
+              <Avatar className="w-8 h-8 rounded-full border border-primary/20 bg-gradient-to-br from-primary to-accent">
+                <AvatarFallback className="text-xs text-primary-foreground font-bold bg-transparent">
+                  {currentUser?.avatar || '??'}
+                </AvatarFallback>
+              </Avatar>
+              {currentUser?.name || 'Select User'}
+              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            {users.map((user: any) => (
+              <DropdownMenuItem
+                key={user.id}
+                onClick={() => setCurrentUserId(user.id)}
+                className={`cursor-pointer ${user.id === currentUser?.id ? 'bg-primary/5 font-semibold' : ''}`}
+                data-testid={`menu-user-${user.id}`}
+              >
+                <Avatar className="w-7 h-7 rounded-full border border-primary/20 bg-gradient-to-br from-primary to-accent mr-3">
+                  <AvatarFallback className="text-[10px] text-primary-foreground font-bold bg-transparent">
+                    {user.avatar}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <div className="text-sm">{user.name}</div>
+                  <div className="text-xs text-muted-foreground">{user.email}</div>
+                </div>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </header>
 
       <nav className="flex gap-2 px-6 md:px-10 pt-5 border-b border-border bg-white overflow-x-auto">

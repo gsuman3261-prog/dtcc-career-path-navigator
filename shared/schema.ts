@@ -3,6 +3,18 @@ import { pgTable, text, varchar, serial, integer, jsonb, boolean } from "drizzle
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  avatar: text("avatar").notNull(),
+  currentRoleId: integer("current_role_id"),
+});
+
+export const insertUserSchema = createInsertSchema(users).omit({ id: true });
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type User = typeof users.$inferSelect;
+
 export const roles = pgTable("roles", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
@@ -20,7 +32,8 @@ export type Role = typeof roles.$inferSelect;
 
 export const userSkills = pgTable("user_skills", {
   id: serial("id").primaryKey(),
-  skillName: text("skill_name").notNull().unique(),
+  userId: integer("user_id").notNull(),
+  skillName: text("skill_name").notNull(),
   level: integer("level").notNull().default(0),
 });
 
@@ -30,6 +43,7 @@ export type UserSkill = typeof userSkills.$inferSelect;
 
 export const activities = pgTable("activities", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
   name: text("name").notNull(),
   type: text("type").notNull(),
   skill: text("skill").notNull(),

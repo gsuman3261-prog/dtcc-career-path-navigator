@@ -1,14 +1,24 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertRoleSchema, insertUserSkillSchema, insertActivitySchema } from "@shared/schema";
+import { insertRoleSchema, insertActivitySchema } from "@shared/schema";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
 
-  // --- Roles ---
+  app.get("/api/users", async (_req, res) => {
+    const users = await storage.getUsers();
+    res.json(users);
+  });
+
+  app.get("/api/users/:id", async (req, res) => {
+    const user = await storage.getUser(parseInt(req.params.id));
+    if (!user) return res.status(404).json({ message: "User not found" });
+    res.json(user);
+  });
+
   app.get("/api/roles", async (_req, res) => {
     const roles = await storage.getRoles();
     res.json(roles);
@@ -27,29 +37,29 @@ export async function registerRoutes(
     res.status(201).json(role);
   });
 
-  // --- User Skills ---
-  app.get("/api/user-skills", async (_req, res) => {
-    const skills = await storage.getUserSkills();
+  app.get("/api/users/:userId/skills", async (req, res) => {
+    const skills = await storage.getUserSkills(parseInt(req.params.userId));
     res.json(skills);
   });
 
-  app.post("/api/user-skills", async (req, res) => {
-    const parsed = insertUserSkillSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: parsed.error.message });
-    const skill = await storage.upsertUserSkill(parsed.data);
+  app.post("/api/users/:userId/skills", async (req, res) => {
+    const userId = parseInt(req.params.userId);
+    const { skillName, level } = req.body;
+    if (!skillName || level === undefined) return res.status(400).json({ message: "skillName and level required" });
+    const skill = await storage.upsertUserSkill(userId, skillName, level);
     res.json(skill);
   });
 
-  // --- Activities ---
-  app.get("/api/activities", async (_req, res) => {
-    const activities = await storage.getActivities();
+  app.get("/api/users/:userId/activities", async (req, res) => {
+    const activities = await storage.getActivities(parseInt(req.params.userId));
     res.json(activities);
   });
 
-  app.post("/api/activities", async (req, res) => {
-    const parsed = insertActivitySchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ message: parsed.error.message });
-    const activity = await storage.createActivity(parsed.data);
+  app.post("/api/users/:userId/activities", async (req, res) => {
+    const userId = parseInt(req.params.userId);
+    const { name, type, skill, done } = req.body;
+    if (!name || !type || !skill) return res.status(400).json({ message: "name, type, and skill required" });
+    const activity = await storage.createActivity({ userId, name, type, skill, done: done ?? false });
     res.status(201).json(activity);
   });
 

@@ -2,12 +2,14 @@ import { useState, useMemo, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { queryClient } from "@/lib/queryClient";
+import { useUser } from "@/lib/user-context";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Settings, Target, BarChart2 } from "lucide-react";
 
 export default function GapAnalysis() {
+  const { currentUserId } = useUser();
   const [currentRoleId, setCurrentRoleId] = useState<string>("2");
   const [targetRoleId, setTargetRoleId] = useState<string>("3");
 
@@ -17,8 +19,8 @@ export default function GapAnalysis() {
   });
 
   const { data: userSkillsData = [] } = useQuery({
-    queryKey: ["/api/user-skills"],
-    queryFn: api.userSkills.list,
+    queryKey: ["/api/user-skills", currentUserId],
+    queryFn: () => api.userSkills.list(currentUserId),
   });
 
   const userSkills = useMemo(() => {
@@ -29,9 +31,9 @@ export default function GapAnalysis() {
 
   const skillMutation = useMutation({
     mutationFn: ({ skillName, level }: { skillName: string; level: number }) =>
-      api.userSkills.upsert(skillName, level),
+      api.userSkills.upsert(currentUserId, skillName, level),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/user-skills"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/user-skills", currentUserId] });
     },
   });
 

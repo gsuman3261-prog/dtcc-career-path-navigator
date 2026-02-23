@@ -4,7 +4,8 @@ import {
   type Activity, type InsertActivity,
   type User, type InsertUser,
   type Course,
-  roles, userSkills, activities, users, courses
+  type RoleHistory, type InsertRoleHistory,
+  roles, userSkills, activities, users, courses, roleHistory
 } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -25,6 +26,8 @@ export interface IStorage {
   getActivities(userId: number): Promise<Activity[]>;
   createActivity(activity: InsertActivity): Promise<Activity>;
   toggleActivity(id: number): Promise<Activity | undefined>;
+
+  getRoleHistory(userId: number): Promise<RoleHistory[]>;
 
   getCourses(): Promise<Course[]>;
   getCoursesBySkill(skill: string): Promise<Course[]>;
@@ -98,6 +101,10 @@ export class DatabaseStorage implements IStorage {
     if (!activity) return undefined;
     const [updated] = await db.update(activities).set({ done: !activity.done }).where(eq(activities.id, id)).returning();
     return updated;
+  }
+
+  async getRoleHistory(userId: number): Promise<RoleHistory[]> {
+    return db.select().from(roleHistory).where(eq(roleHistory.userId, userId));
   }
 
   async getCourses(): Promise<Course[]> {

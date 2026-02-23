@@ -77,6 +77,11 @@ export async function registerRoutes(
     res.json(activity);
   });
 
+  app.get("/api/users/:userId/role-history", async (req, res) => {
+    const history = await storage.getRoleHistory(parseInt(req.params.userId));
+    res.json(history);
+  });
+
   app.get("/api/courses", async (_req, res) => {
     const allCourses = await storage.getCourses();
     res.json(allCourses);

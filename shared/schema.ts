@@ -55,6 +55,21 @@ export const insertActivitySchema = createInsertSchema(activities).omit({ id: tr
 export type InsertActivity = z.infer<typeof insertActivitySchema>;
 export type Activity = typeof activities.$inferSelect;
 
+export const roleHistory = pgTable("role_history", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  roleTitle: text("role_title").notNull(),
+  corporateTitle: text("corporate_title").notNull().default(""),
+  dept: text("dept").notNull(),
+  startDate: text("start_date").notNull(),
+  endDate: text("end_date"),
+  achievement: text("achievement"),
+});
+
+export const insertRoleHistorySchema = createInsertSchema(roleHistory).omit({ id: true });
+export type InsertRoleHistory = z.infer<typeof insertRoleHistorySchema>;
+export type RoleHistory = typeof roleHistory.$inferSelect;
+
 export const courses = pgTable("courses", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),

@@ -11,6 +11,7 @@ import Roles from "@/pages/roles";
 import GapAnalysis from "@/pages/gap-analysis";
 import CareerPath from "@/pages/career-path";
 import Progress from "@/pages/progress";
+import Profile from "@/pages/profile";
 
 function Router() {
   return (
@@ -20,6 +21,7 @@ function Router() {
         <Route path="/gap-analysis" component={GapAnalysis}/>
         <Route path="/career-path" component={CareerPath}/>
         <Route path="/progress" component={Progress}/>
+        <Route path="/profile" component={Profile}/>
         <Route component={NotFound} />
       </Switch>
     </Layout>

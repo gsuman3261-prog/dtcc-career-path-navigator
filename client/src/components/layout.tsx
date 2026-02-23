@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { FolderGit2, ChartBar, Map, CheckCircle2, ChevronDown } from "lucide-react";
+import { FolderGit2, ChartBar, Map, CheckCircle2, ChevronDown, UserCircle } from "lucide-react";
 import { useUser } from "@/lib/user-context";
 import {
   DropdownMenu,
@@ -18,6 +18,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { href: "/gap-analysis", label: "Gap Analysis", icon: ChartBar },
     { href: "/career-path", label: "Career Path", icon: Map },
     { href: "/progress", label: "Progress", icon: CheckCircle2 },
+    { href: "/profile", label: "My Profile", icon: UserCircle },
   ];
 
   return (

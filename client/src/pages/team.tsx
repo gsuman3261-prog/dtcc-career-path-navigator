@@ -21,6 +21,9 @@ export default function TeamDashboard() {
   const { data: teamMembers = [], isLoading } = useQuery({
     queryKey: ["/api/team", currentUserId],
     queryFn: () => api.team.getMembers(currentUserId),
+    staleTime: 0,
+    refetchInterval: 10000,
+    refetchOnWindowFocus: true,
   });
 
   const { data: allCourses = [] } = useQuery({

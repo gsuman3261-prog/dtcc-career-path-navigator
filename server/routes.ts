@@ -50,6 +50,14 @@ export async function registerRoutes(
     res.json(skill);
   });
 
+  app.delete("/api/users/:userId/skills/:skillName", async (req, res) => {
+    const userId = parseInt(req.params.userId);
+    const skillName = decodeURIComponent(req.params.skillName);
+    const deleted = await storage.deleteUserSkill(userId, skillName);
+    if (!deleted) return res.status(404).json({ message: "Skill not found" });
+    res.json({ success: true });
+  });
+
   app.get("/api/users/:userId/activities", async (req, res) => {
     const activities = await storage.getActivities(parseInt(req.params.userId));
     res.json(activities);

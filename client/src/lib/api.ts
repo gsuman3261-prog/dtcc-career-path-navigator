@@ -28,6 +28,10 @@ export const api = {
         method: "POST",
         body: JSON.stringify({ skillName, level }),
       }),
+    delete: (userId: number, skillName: string) =>
+      fetchJSON<any>(`/users/${userId}/skills/${encodeURIComponent(skillName)}`, {
+        method: "DELETE",
+      }),
   },
   courses: {
     list: () => fetchJSON<any[]>("/courses"),

@@ -20,6 +20,7 @@ export interface IStorage {
 
   getUserSkills(userId: number): Promise<UserSkill[]>;
   upsertUserSkill(userId: number, skillName: string, level: number): Promise<UserSkill>;
+  deleteUserSkill(userId: number, skillName: string): Promise<boolean>;
 
   getActivities(userId: number): Promise<Activity[]>;
   createActivity(activity: InsertActivity): Promise<Activity>;
@@ -72,6 +73,15 @@ export class DatabaseStorage implements IStorage {
     }
     const [created] = await db.insert(userSkills).values({ userId, skillName, level }).returning();
     return created;
+  }
+
+  async deleteUserSkill(userId: number, skillName: string): Promise<boolean> {
+    const [existing] = await db.select().from(userSkills).where(
+      and(eq(userSkills.userId, userId), eq(userSkills.skillName, skillName))
+    );
+    if (!existing) return false;
+    await db.delete(userSkills).where(eq(userSkills.id, existing.id));
+    return true;
   }
 
   async getActivities(userId: number): Promise<Activity[]> {

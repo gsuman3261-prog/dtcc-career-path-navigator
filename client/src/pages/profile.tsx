@@ -1,12 +1,19 @@
-import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useUser } from "@/lib/user-context";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { User, Briefcase, BarChart2, GraduationCap, Award, CheckCircle2, Circle, Users } from "lucide-react";
+import { User, Briefcase, BarChart2, GraduationCap, Award, CheckCircle2, Circle, Users, Plus, Pencil, Trash2, X, Check } from "lucide-react";
 
 export default function Profile() {
   const { currentUserId, currentUser } = useUser();
+  const queryClient = useQueryClient();
+
+  const [addingSkill, setAddingSkill] = useState(false);
+  const [newSkillName, setNewSkillName] = useState("");
+  const [newSkillLevel, setNewSkillLevel] = useState(50);
+  const [editingSkillId, setEditingSkillId] = useState<number | null>(null);
+  const [editLevel, setEditLevel] = useState(50);
 
   const { data: roles = [] } = useQuery({
     queryKey: ["/api/roles"],
@@ -21,6 +28,25 @@ export default function Profile() {
   const { data: activities = [] } = useQuery({
     queryKey: ["/api/activities", currentUserId],
     queryFn: () => api.activities.list(currentUserId),
+  });
+
+  const upsertMutation = useMutation({
+    mutationFn: ({ skillName, level }: { skillName: string; level: number }) =>
+      api.userSkills.upsert(currentUserId, skillName, level),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/user-skills", currentUserId] });
+      setAddingSkill(false);
+      setNewSkillName("");
+      setNewSkillLevel(50);
+      setEditingSkillId(null);
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (skillName: string) => api.userSkills.delete(currentUserId, skillName),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/user-skills", currentUserId] });
+    },
   });
 
   const currentRole = useMemo(() => {
@@ -57,6 +83,24 @@ export default function Profile() {
     if (level >= 60) return "Proficient";
     if (level >= 40) return "Intermediate";
     return "Beginner";
+  };
+
+  const handleAddSkill = () => {
+    if (!newSkillName.trim()) return;
+    upsertMutation.mutate({ skillName: newSkillName.trim(), level: newSkillLevel });
+  };
+
+  const handleUpdateSkill = (skillName: string) => {
+    upsertMutation.mutate({ skillName, level: editLevel });
+  };
+
+  const handleDeleteSkill = (skillName: string) => {
+    deleteMutation.mutate(skillName);
+  };
+
+  const startEditing = (skill: any) => {
+    setEditingSkillId(skill.id);
+    setEditLevel(skill.level);
   };
 
   return (
@@ -121,34 +165,154 @@ export default function Profile() {
 
         <div className="lg:col-span-2 space-y-6">
           <div className="bg-white border rounded-xl p-6 shadow-sm" data-testid="profile-skills">
-            <h3 className="font-display font-bold text-lg mb-6 flex items-center gap-2">
-              <BarChart2 className="w-5 h-5 text-primary" /> My Skills
-            </h3>
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="font-display font-bold text-lg flex items-center gap-2">
+                <BarChart2 className="w-5 h-5 text-primary" /> My Skills
+              </h3>
+              {!addingSkill && (
+                <button
+                  onClick={() => setAddingSkill(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                  data-testid="btn-add-skill"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Skill
+                </button>
+              )}
+            </div>
+
+            {addingSkill && (
+              <div className="mb-5 p-4 bg-secondary/50 rounded-xl border border-primary/20 animate-in slide-in-from-top-2 duration-200" data-testid="add-skill-form">
+                <div className="flex items-center gap-2 mb-3">
+                  <input
+                    type="text"
+                    value={newSkillName}
+                    onChange={(e) => setNewSkillName(e.target.value)}
+                    placeholder="Skill name (e.g. Python, Project Management)"
+                    className="flex-1 px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    data-testid="input-new-skill-name"
+                    onKeyDown={(e) => e.key === 'Enter' && handleAddSkill()}
+                    autoFocus
+                  />
+                </div>
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="text-xs font-medium text-muted-foreground w-20">Level: {newSkillLevel}%</span>
+                  <input
+                    type="range"
+                    min="5"
+                    max="100"
+                    step="5"
+                    value={newSkillLevel}
+                    onChange={(e) => setNewSkillLevel(parseInt(e.target.value))}
+                    className="flex-1 accent-primary"
+                    data-testid="input-new-skill-level"
+                  />
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                    newSkillLevel >= 80 ? 'bg-primary/10 text-primary' :
+                    newSkillLevel >= 60 ? 'bg-accent/10 text-accent' :
+                    newSkillLevel >= 40 ? 'bg-warning/10 text-warning' :
+                    'bg-destructive/10 text-destructive'
+                  }`}>
+                    {getSkillLabel(newSkillLevel)}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleAddSkill}
+                    disabled={!newSkillName.trim() || upsertMutation.isPending}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+                    data-testid="btn-save-new-skill"
+                  >
+                    <Check className="w-3.5 h-3.5" /> Save
+                  </button>
+                  <button
+                    onClick={() => { setAddingSkill(false); setNewSkillName(""); setNewSkillLevel(50); }}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors border"
+                    data-testid="btn-cancel-add-skill"
+                  >
+                    <X className="w-3.5 h-3.5" /> Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+
             {sortedSkills.length === 0 ? (
               <div className="text-center p-8 text-muted-foreground border border-dashed rounded-lg bg-secondary/50">
                 <User className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                No skills rated yet. Use the Gap Analysis page to rate your skills.
+                No skills rated yet. Click "Add Skill" above to get started.
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {sortedSkills.map((skill: any) => (
-                  <div key={skill.id} className="flex items-center gap-3" data-testid={`skill-row-${skill.skillName}`}>
-                    <div className="w-36 text-sm font-medium truncate">{skill.skillName}</div>
-                    <div className="flex-1 h-2.5 bg-border rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${getSkillColor(skill.level)}`}
-                        style={{ width: `${skill.level}%` }}
-                      />
-                    </div>
-                    <div className="w-10 text-right text-sm font-bold text-primary">{skill.level}%</div>
-                    <div className={`w-24 text-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                      skill.level >= 80 ? 'bg-primary/10 text-primary' :
-                      skill.level >= 60 ? 'bg-accent/10 text-accent' :
-                      skill.level >= 40 ? 'bg-warning/10 text-warning' :
-                      'bg-destructive/10 text-destructive'
-                    }`}>
-                      {getSkillLabel(skill.level)}
-                    </div>
+                  <div key={skill.id} data-testid={`skill-row-${skill.skillName}`}>
+                    {editingSkillId === skill.id ? (
+                      <div className="flex items-center gap-3 p-3 bg-secondary/50 rounded-xl border border-primary/20 animate-in fade-in duration-200">
+                        <div className="w-36 text-sm font-medium truncate">{skill.skillName}</div>
+                        <input
+                          type="range"
+                          min="5"
+                          max="100"
+                          step="5"
+                          value={editLevel}
+                          onChange={(e) => setEditLevel(parseInt(e.target.value))}
+                          className="flex-1 accent-primary"
+                          data-testid={`input-edit-level-${skill.skillName}`}
+                        />
+                        <div className="w-10 text-right text-sm font-bold text-primary">{editLevel}%</div>
+                        <button
+                          onClick={() => handleUpdateSkill(skill.skillName)}
+                          disabled={upsertMutation.isPending}
+                          className="p-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50"
+                          data-testid={`btn-save-edit-${skill.skillName}`}
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => setEditingSkillId(null)}
+                          className="p-1.5 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors border"
+                          data-testid={`btn-cancel-edit-${skill.skillName}`}
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-3 group hover:bg-secondary/30 rounded-xl p-2 -mx-2 transition-colors">
+                        <div className="w-36 text-sm font-medium truncate">{skill.skillName}</div>
+                        <div className="flex-1 h-2.5 bg-border rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all duration-500 ${getSkillColor(skill.level)}`}
+                            style={{ width: `${skill.level}%` }}
+                          />
+                        </div>
+                        <div className="w-10 text-right text-sm font-bold text-primary">{skill.level}%</div>
+                        <div className={`w-24 text-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                          skill.level >= 80 ? 'bg-primary/10 text-primary' :
+                          skill.level >= 60 ? 'bg-accent/10 text-accent' :
+                          skill.level >= 40 ? 'bg-warning/10 text-warning' :
+                          'bg-destructive/10 text-destructive'
+                        }`}>
+                          {getSkillLabel(skill.level)}
+                        </div>
+                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button
+                            onClick={() => startEditing(skill)}
+                            className="p-1.5 rounded-lg hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors"
+                            data-testid={`btn-edit-skill-${skill.skillName}`}
+                            title="Edit level"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteSkill(skill.skillName)}
+                            disabled={deleteMutation.isPending}
+                            className="p-1.5 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors disabled:opacity-50"
+                            data-testid={`btn-delete-skill-${skill.skillName}`}
+                            title="Remove skill"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

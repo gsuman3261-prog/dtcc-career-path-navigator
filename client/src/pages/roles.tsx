@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { api } from "@/lib/api";
 import { useUser } from "@/lib/user-context";
 import { Search, Target } from "lucide-react";
@@ -9,11 +9,20 @@ import { Button } from "@/components/ui/button";
 
 export default function Roles() {
   const [, navigate] = useLocation();
+  const searchParams = useSearch();
   const { setTargetRoleId } = useUser();
   const [search, setSearch] = useState("");
   const [filterDept, setFilterDept] = useState("all");
   const [filterTitle, setFilterTitle] = useState("all");
   const [selectedRole, setSelectedRole] = useState<number | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams);
+    const roleId = params.get("role");
+    if (roleId) {
+      setSelectedRole(parseInt(roleId));
+    }
+  }, [searchParams]);
 
   const { data: roles = [], isLoading } = useQuery({
     queryKey: ["/api/roles"],

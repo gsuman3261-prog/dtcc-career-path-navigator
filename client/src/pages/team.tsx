@@ -200,7 +200,7 @@ export default function TeamDashboard() {
                 <div className="flex items-center gap-2">
                   <span className="text-xs px-2.5 py-1 rounded-full bg-green-100 text-green-700 font-medium">Open</span>
                   <button
-                    onClick={() => setLocation(`/roles/${role.id}`)}
+                    onClick={() => setLocation(`/?role=${role.id}`)}
                     className="text-xs px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-medium"
                     data-testid={`btn-view-role-${role.id}`}
                   >

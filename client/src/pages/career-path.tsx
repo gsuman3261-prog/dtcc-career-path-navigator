@@ -1,13 +1,24 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
+import { useUser } from "@/lib/user-context";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { ArrowRight, Sparkles, TrendingUp, Clock, BookOpen, GraduationCap } from "lucide-react";
 
 export default function CareerPath() {
-  const [fromId, setFromId] = useState<string>("1");
-  const [toId, setToId] = useState<string>("4");
+  const { currentUser, targetRoleId: sharedTargetId, setTargetRoleId: setSharedTargetId } = useUser();
+  const [fromId, setFromId] = useState<string>(currentUser?.currentRoleId?.toString() || "1");
+  const toId = sharedTargetId ? sharedTargetId.toString() : "";
+  const setToId = useCallback((val: string) => {
+    setSharedTargetId(val ? parseInt(val) : null);
+  }, [setSharedTargetId]);
+
+  useEffect(() => {
+    if (currentUser?.currentRoleId) {
+      setFromId(currentUser.currentRoleId.toString());
+    }
+  }, [currentUser]);
 
   const { data: roles = [] } = useQuery({
     queryKey: ["/api/roles"],

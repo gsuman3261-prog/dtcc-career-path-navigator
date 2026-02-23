@@ -2,12 +2,14 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { api } from "@/lib/api";
+import { useUser } from "@/lib/user-context";
 import { Search, Target } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
 export default function Roles() {
   const [, navigate] = useLocation();
+  const { setTargetRoleId } = useUser();
   const [search, setSearch] = useState("");
   const [filterDept, setFilterDept] = useState("all");
   const [filterTitle, setFilterTitle] = useState("all");
@@ -179,11 +181,14 @@ export default function Roles() {
           </div>
 
           <Button
-            onClick={() => navigate(`/gap-analysis?target=${selectedRoleData.id}`)}
+            onClick={() => {
+              setTargetRoleId(selectedRoleData.id);
+              navigate(`/gap-analysis`);
+            }}
             className="mb-6"
             data-testid="btn-set-target-role"
           >
-            <Target className="w-4 h-4 mr-2" /> Set as Target Role for Gap Analysis
+            <Target className="w-4 h-4 mr-2" /> Set as Target Role
           </Button>
 
           <h4 className="font-display font-bold mb-4 border-b pb-2">Required Skills Profile</h4>

@@ -20,7 +20,7 @@ const LEVEL_COLORS: Record<number, { bg: string; border: string; text: string; a
 };
 
 export default function Roadmap() {
-  const { currentUser } = useUser();
+  const { currentUser, setTargetRoleId } = useUser();
   const [, navigate] = useLocation();
   const [expandedDept, setExpandedDept] = useState<string | null>(null);
   const [selectedNode, setSelectedNode] = useState<number | null>(null);
@@ -347,14 +347,20 @@ export default function Roadmap() {
 
               <div className="flex gap-2">
                 <button
-                  onClick={() => navigate(`/gap-analysis?target=${selectedRoleData.id}`)}
+                  onClick={() => {
+                    setTargetRoleId(selectedRoleData.id);
+                    navigate(`/gap-analysis`);
+                  }}
                   className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-primary text-primary-foreground rounded-lg text-xs font-bold hover:bg-primary/90 transition-colors"
                   data-testid="btn-roadmap-gap-analysis"
                 >
                   <BookOpen className="w-3.5 h-3.5" /> Gap Analysis
                 </button>
                 <button
-                  onClick={() => navigate(`/career-path`)}
+                  onClick={() => {
+                    setTargetRoleId(selectedRoleData.id);
+                    navigate(`/career-path`);
+                  }}
                   className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-secondary text-secondary-foreground rounded-lg text-xs font-bold hover:bg-secondary/80 transition-colors border"
                   data-testid="btn-roadmap-career-path"
                 >

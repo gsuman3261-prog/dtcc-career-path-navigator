@@ -102,11 +102,11 @@ export class DatabaseStorage implements IStorage {
 export const storage = new DatabaseStorage();
 
 const SEED_USERS: InsertUser[] = [
-  { name: 'Gurvinder Suman', email: 'gurvinder.suman@dtcc.com', avatar: 'GS', currentRoleId: 2 },
+  { name: 'Gurvinder Suman', email: 'gurvinder.suman@dtcc.com', avatar: 'GS', currentRoleId: 5 },
   { name: 'Nicholas LaCombe', email: 'nicholas.lacombe@dtcc.com', avatar: 'NL', currentRoleId: 7 },
   { name: 'Johnny Garcia', email: 'johnny.garcia@dtcc.com', avatar: 'JG', currentRoleId: 12 },
-  { name: 'Brandon Potyrala', email: 'brandon.potyrala@dtcc.com', avatar: 'BP', currentRoleId: 15 },
-  { name: 'Victor Arimas', email: 'victor.arimas@dtcc.com', avatar: 'VA', currentRoleId: 1 },
+  { name: 'Brandon Potyrala', email: 'brandon.potyrala@dtcc.com', avatar: 'BP', currentRoleId: 18 },
+  { name: 'Victor Arimas', email: 'victor.arimas@dtcc.com', avatar: 'VA', currentRoleId: 6 },
   { name: 'Joel Mateo', email: 'joel.mateo@dtcc.com', avatar: 'JM', currentRoleId: 3 },
 ];
 

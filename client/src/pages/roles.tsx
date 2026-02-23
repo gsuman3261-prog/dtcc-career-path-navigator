@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useSearch } from "wouter";
 import { api } from "@/lib/api";
@@ -15,12 +15,16 @@ export default function Roles() {
   const [filterDept, setFilterDept] = useState("all");
   const [filterTitle, setFilterTitle] = useState("all");
   const [selectedRole, setSelectedRole] = useState<number | null>(null);
+  const roleDetailRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(searchParams);
     const roleId = params.get("role");
     if (roleId) {
       setSelectedRole(parseInt(roleId));
+      setTimeout(() => {
+        roleDetailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 300);
     }
   }, [searchParams]);
 
@@ -160,7 +164,7 @@ export default function Roles() {
       </div>
 
       {selectedRoleData && (
-        <div className="bg-white border border-border rounded-xl p-6 shadow-sm animate-in zoom-in-95 duration-300 mt-8" data-testid="role-detail">
+        <div ref={roleDetailRef} className="bg-white border border-border rounded-xl p-6 shadow-sm animate-in zoom-in-95 duration-300 mt-8" data-testid="role-detail">
           <div className="flex items-center gap-4 mb-6">
             <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-3xl">
               {selectedRoleData.icon}

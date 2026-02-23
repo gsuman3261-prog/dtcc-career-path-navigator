@@ -486,8 +486,8 @@ export async function seedDatabase() {
       for (const seedUser of SEED_USERS) {
         const idx = SEED_USERS.indexOf(seedUser) + 1;
         const existing = (await db.select().from(users)).find(u => u.id === idx);
-        if (existing && (existing.name !== seedUser.name || existing.email !== seedUser.email || existing.avatar !== seedUser.avatar || existing.currentRoleId !== seedUser.currentRoleId)) {
-          await db.update(users).set({ name: seedUser.name, email: seedUser.email, avatar: seedUser.avatar, currentRoleId: seedUser.currentRoleId }).where(eq(users.id, existing.id));
+        if (existing && (existing.name !== seedUser.name || existing.email !== seedUser.email || existing.avatar !== seedUser.avatar || existing.currentRoleId !== seedUser.currentRoleId || existing.managerId !== (seedUser.managerId ?? null))) {
+          await db.update(users).set({ name: seedUser.name, email: seedUser.email, avatar: seedUser.avatar, currentRoleId: seedUser.currentRoleId, managerId: seedUser.managerId ?? null }).where(eq(users.id, existing.id));
         }
       }
       const existingUsers = await db.select().from(users);

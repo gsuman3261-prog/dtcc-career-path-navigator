@@ -102,10 +102,12 @@ export class DatabaseStorage implements IStorage {
 export const storage = new DatabaseStorage();
 
 const SEED_USERS: InsertUser[] = [
-  { name: 'Alex Johnson', email: 'alex.johnson@dtcc.com', avatar: 'AJ', currentRoleId: 2 },
-  { name: 'Maria Chen', email: 'maria.chen@dtcc.com', avatar: 'MC', currentRoleId: 7 },
-  { name: 'David Park', email: 'david.park@dtcc.com', avatar: 'DP', currentRoleId: 12 },
-  { name: 'Sarah Williams', email: 'sarah.williams@dtcc.com', avatar: 'SW', currentRoleId: 15 },
+  { name: 'Gurvinder Suman', email: 'gurvinder.suman@dtcc.com', avatar: 'GS', currentRoleId: 2 },
+  { name: 'Nicholas LaCombe', email: 'nicholas.lacombe@dtcc.com', avatar: 'NL', currentRoleId: 7 },
+  { name: 'Johnny Garcia', email: 'johnny.garcia@dtcc.com', avatar: 'JG', currentRoleId: 12 },
+  { name: 'Brandon Potyrala', email: 'brandon.potyrala@dtcc.com', avatar: 'BP', currentRoleId: 15 },
+  { name: 'Victor Arimas', email: 'victor.arimas@dtcc.com', avatar: 'VA', currentRoleId: 1 },
+  { name: 'Joel Mateo', email: 'joel.mateo@dtcc.com', avatar: 'JM', currentRoleId: 3 },
 ];
 
 const SEED_ROLES = [
@@ -162,14 +164,18 @@ const SEED_ROLES = [
 ];
 
 const SEED_USER_SKILLS: { userId: number; skills: Record<string, number> }[] = [
-  // Alex Johnson - SDET (Java Automation Engineer) aiming for Associate Director, Software Engineering
+  // Gurvinder Suman - SDET (Java Automation Engineer) aiming for Associate Director, Software Engineering
   { userId: 1, skills: { 'Java': 70, 'Test Automation': 72, 'SQL': 58, 'CI/CD': 60, 'Agile/Scrum': 63, 'API Testing': 68, 'Python': 42, 'Git': 68, 'Performance Testing': 50, 'Financial Markets': 38, 'System Design': 35, 'Cloud (AWS/Azure)': 30 } },
-  // Maria Chen - Market Risk Senior Associate building toward Systemic Risk Associate Director
+  // Nicholas LaCombe - Market Risk Senior Associate building toward Systemic Risk Associate Director
   { userId: 2, skills: { 'Risk Modeling': 68, 'SQL': 62, 'Python': 58, 'Statistics': 72, 'Financial Markets': 62, 'Regulatory Knowledge': 48, 'Data Analysis': 68, 'Stress Testing': 58, 'Communication': 52, 'Model Validation': 40, 'Team Leadership': 30 } },
-  // David Park - Portfolio Management Senior Associate aiming for Enterprise Transformation Executive Director
+  // Johnny Garcia - Portfolio Management Senior Associate aiming for Enterprise Transformation Executive Director
   { userId: 3, skills: { 'Project Management': 68, 'Data Analysis': 62, 'Communication': 67, 'Stakeholder Management': 60, 'Financial Markets': 48, 'Budgeting & Forecasting': 52, 'Agile/Scrum': 53, 'Process Improvement': 50, 'Excel/VBA': 58, 'Strategic Planning': 35, 'Team Leadership': 30 } },
-  // Sarah Williams - Client Support Senior Analyst aiming for Technical Product Manager
+  // Brandon Potyrala - Client Support Senior Analyst aiming for Technical Product Manager
   { userId: 4, skills: { 'Client Relations': 58, 'Communication': 57, 'Trade Processing': 43, 'Problem Solving': 52, 'Financial Markets': 38, 'Settlement Operations': 38, 'Attention to Detail': 53, 'CRM Systems': 42, 'Agile/Scrum': 30, 'Product Strategy': 25 } },
+  // Victor Arimas - Software Engineer aiming for Associate Director, Software Engineering
+  { userId: 5, skills: { 'Java': 55, 'SQL': 48, 'Python': 40, 'Linux': 45, 'Agile/Scrum': 52, 'Git': 60, 'Financial Markets': 32, 'CI/CD': 40, 'System Design': 28, 'Cloud (AWS/Azure)': 25 } },
+  // Joel Mateo - Business Analysis Senior Associate aiming for Product Owner Associate Director
+  { userId: 6, skills: { 'Business Analysis': 65, 'Requirements Gathering': 62, 'Communication': 60, 'Stakeholder Management': 55, 'Data Analysis': 50, 'Agile/Scrum': 58, 'SQL': 42, 'Financial Markets': 45, 'Process Improvement': 48, 'Excel/VBA': 52 } },
 ];
 
 const SEED_ACTIVITIES_BY_USER: { userId: number; activities: { name: string; type: string; skill: string; done: boolean }[] }[] = [
@@ -202,6 +208,21 @@ const SEED_ACTIVITIES_BY_USER: { userId: number; activities: { name: string; typ
     { name: 'Digital Assets & Blockchain Fundamentals', type: 'course', skill: 'Financial Markets', done: false },
     { name: 'Product Management for Financial Services', type: 'course', skill: 'Product Strategy', done: false },
     { name: 'Stakeholder Communication Workshop', type: 'course', skill: 'Communication', done: true },
+  ]},
+  { userId: 5, activities: [
+    { name: 'Java Programming and Software Engineering Fundamentals', type: 'course', skill: 'Java', done: true },
+    { name: 'AWS Cloud Practitioner Essentials', type: 'cert', skill: 'Cloud (AWS/Azure)', done: false },
+    { name: 'DTCC API Gateway Integration Project', type: 'project', skill: 'CI/CD', done: false },
+    { name: 'Software Design and Architecture Specialization', type: 'course', skill: 'System Design', done: false },
+    { name: 'Securities Industry Essentials (SIE) Exam', type: 'cert', skill: 'Financial Markets', done: true },
+  ]},
+  { userId: 6, activities: [
+    { name: 'Business Analysis & Process Management', type: 'course', skill: 'Business Analysis', done: true },
+    { name: 'Certified Business Analysis Professional (CBAP)', type: 'cert', skill: 'Business Analysis', done: false },
+    { name: 'DTCC Requirements Documentation Automation', type: 'project', skill: 'Requirements Gathering', done: false },
+    { name: 'Google Data Analytics Professional Certificate', type: 'course', skill: 'Data Analysis', done: true },
+    { name: 'Agile with Atlassian Jira', type: 'course', skill: 'Agile/Scrum', done: true },
+    { name: 'Stakeholder Management Workshop', type: 'course', skill: 'Stakeholder Management', done: false },
   ]},
 ];
 

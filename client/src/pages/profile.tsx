@@ -40,6 +40,7 @@ export default function Profile() {
       api.userSkills.upsert(currentUserId, skillName, level),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/user-skills", currentUserId] });
+      queryClient.invalidateQueries({ predicate: (query) => (query.queryKey[0] as string)?.includes?.("/api/team") });
       setAddingSkill(false);
       setNewSkillName("");
       setNewSkillLevel(50);
@@ -51,6 +52,7 @@ export default function Profile() {
     mutationFn: (skillName: string) => api.userSkills.delete(currentUserId, skillName),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/user-skills", currentUserId] });
+      queryClient.invalidateQueries({ predicate: (query) => (query.queryKey[0] as string)?.includes?.("/api/team") });
     },
   });
 

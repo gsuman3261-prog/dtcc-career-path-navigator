@@ -201,6 +201,30 @@ export default function TeamDashboard() {
                 </button>
                 {isExpanded && (
                   <div className="px-6 pb-5 pt-1 bg-secondary/20">
+                    <div className="mb-4">
+                      <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Current Skills</h4>
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                        {member.skills?.sort((a: any, b: any) => b.level - a.level).map((s: any) => {
+                          const required = requiredSkills[s.skillName];
+                          const hasGap = required !== undefined && s.level < required;
+                          const meetsReq = required !== undefined && s.level >= required;
+                          return (
+                            <div key={s.skillName} className={`rounded-lg px-3 py-2 text-xs border ${hasGap ? 'bg-red-50/50 border-red-200' : meetsReq ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white border-border'}`} data-testid={`skill-${member.id}-${s.skillName}`}>
+                              <div className="flex justify-between items-center mb-1">
+                                <span className="font-medium truncate mr-1">{s.skillName}</span>
+                                <span className={`font-bold shrink-0 ${hasGap ? 'text-red-600' : meetsReq ? 'text-emerald-600' : 'text-foreground'}`}>{s.level}%</span>
+                              </div>
+                              <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                                <div className={`h-full rounded-full ${hasGap ? 'bg-gradient-to-r from-red-400 to-amber-400' : meetsReq ? 'bg-gradient-to-r from-emerald-400 to-teal-400' : 'bg-primary/60'}`} style={{ width: `${s.level}%` }} />
+                              </div>
+                              {required !== undefined && (
+                                <div className="text-[10px] text-muted-foreground mt-0.5">Required: {required}%</div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">Skill Gaps</h4>

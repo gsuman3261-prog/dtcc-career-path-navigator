@@ -236,89 +236,92 @@ export default function GapAnalysis() {
             )}
           </div>
 
-          <div className="bg-white border rounded-xl p-6 shadow-sm">
-            <h3 className="font-display font-bold text-lg mb-6 flex items-center gap-2">
-              <Radar className="w-5 h-5 text-primary" /> Skills Comparison
-            </h3>
-            {!targetRole ? (
-              <div className="text-center p-8 text-muted-foreground border border-dashed rounded-lg bg-secondary/50">
-                <Radar className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                Select roles to see your skills comparison chart
-              </div>
-            ) : (
-              <div data-testid="radar-chart">
-                <ResponsiveContainer width="100%" height={350}>
-                  <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
-                    <PolarGrid stroke="#e5e7eb" />
-                    <PolarAngleAxis dataKey="skill" tick={{ fontSize: 11, fill: "#6b7280" }} />
-                    <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 10 }} tickCount={6} />
-                    <RechartsRadar name="Your Level" dataKey="Your Level" stroke="#6366f1" fill="#6366f1" fillOpacity={0.25} strokeWidth={2} />
-                    <RechartsRadar name="Required" dataKey="Required" stroke="#f43f5e" fill="#f43f5e" fillOpacity={0.1} strokeWidth={2} strokeDasharray="5 5" />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
-                  </RadarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </div>
+        </div>
+      </div>
 
-          <div className="bg-white border rounded-xl p-6 shadow-sm">
-            <h3 className="font-display font-bold text-lg mb-2">Skill Gap Priority Ranking</h3>
-            <p className="text-xs text-muted-foreground mb-4">Skills sorted by gap size with priority levels to help you focus</p>
-            {!targetRole ? (
-              <div className="text-center p-8 text-muted-foreground border border-dashed rounded-lg bg-secondary/50">
-                <Target className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                Select your current and target roles to see your gaps
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        <div className="bg-white border rounded-xl p-6 shadow-sm">
+          <h3 className="font-display font-bold text-lg mb-6 flex items-center gap-2">
+            <Radar className="w-5 h-5 text-primary" /> Skills Comparison
+          </h3>
+          {!targetRole ? (
+            <div className="text-center p-8 text-muted-foreground border border-dashed rounded-lg bg-secondary/50">
+              <Radar className="w-8 h-8 mx-auto mb-2 opacity-50" />
+              Select roles to see your skills comparison chart
+            </div>
+          ) : (
+            <div data-testid="radar-chart">
+              <ResponsiveContainer width="100%" height={350}>
+                <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
+                  <PolarGrid stroke="#e5e7eb" />
+                  <PolarAngleAxis dataKey="skill" tick={{ fontSize: 11, fill: "#6b7280" }} />
+                  <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 10 }} tickCount={6} />
+                  <RechartsRadar name="Your Level" dataKey="Your Level" stroke="#6366f1" fill="#6366f1" fillOpacity={0.25} strokeWidth={2} />
+                  <RechartsRadar name="Required" dataKey="Required" stroke="#f43f5e" fill="#f43f5e" fillOpacity={0.1} strokeWidth={2} strokeDasharray="5 5" />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white border rounded-xl p-6 shadow-sm">
+          <h3 className="font-display font-bold text-lg mb-2">Skill Gap Priority Ranking</h3>
+          <p className="text-xs text-muted-foreground mb-4">Skills sorted by gap size with priority levels to help you focus</p>
+          {!targetRole ? (
+            <div className="text-center p-8 text-muted-foreground border border-dashed rounded-lg bg-secondary/50">
+              <Target className="w-8 h-8 mx-auto mb-2 opacity-50" />
+              Select your current and target roles to see your gaps
+            </div>
+          ) : (
+            <div>
+              <div className="flex flex-wrap gap-2 mb-4">
+                {(["High", "Medium", "Low", "Met"] as const).map((p) => {
+                  const count = prioritizedGaps.filter(g => g.priority === p).length;
+                  if (count === 0) return null;
+                  const cfg = priorityConfig[p];
+                  return (
+                    <span key={p} className={`text-xs px-2.5 py-1 rounded-full font-semibold ${cfg.bg} ${cfg.text}`} data-testid={`badge-priority-${p.toLowerCase()}`}>
+                      {count} {p}
+                    </span>
+                  );
+                })}
               </div>
-            ) : (
-              <div>
-                <div className="flex flex-wrap gap-2 mb-4">
-                  {(["High", "Medium", "Low", "Met"] as const).map((p) => {
-                    const count = prioritizedGaps.filter(g => g.priority === p).length;
-                    if (count === 0) return null;
-                    const cfg = priorityConfig[p];
-                    return (
-                      <span key={p} className={`text-xs px-2.5 py-1 rounded-full font-semibold ${cfg.bg} ${cfg.text}`} data-testid={`badge-priority-${p.toLowerCase()}`}>
-                        {count} {p}
-                      </span>
-                    );
-                  })}
-                </div>
-                <div className="space-y-3">
-                  {prioritizedGaps.map((g, idx) => {
-                    const cfg = priorityConfig[g.priority];
-                    return (
-                      <div key={g.skill} className={`rounded-lg border p-3 ${g.priority === "Met" ? "bg-emerald-50/30 border-emerald-200" : "bg-white"}`} data-testid={`priority-gap-${g.skill}`}>
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-muted-foreground w-5">#{idx + 1}</span>
-                            <span className="text-sm font-semibold">{g.skill}</span>
-                          </div>
-                          <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${cfg.bg} ${cfg.text}`}>
-                            {g.priority}
-                          </span>
+              <div className="space-y-3">
+                {prioritizedGaps.map((g, idx) => {
+                  const cfg = priorityConfig[g.priority];
+                  return (
+                    <div key={g.skill} className={`rounded-lg border p-3 ${g.priority === "Met" ? "bg-emerald-50/30 border-emerald-200" : "bg-white"}`} data-testid={`priority-gap-${g.skill}`}>
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-muted-foreground w-5">#{idx + 1}</span>
+                          <span className="text-sm font-semibold">{g.skill}</span>
                         </div>
-                        <div className="flex items-center gap-3">
-                          <div className="flex-1 h-2.5 bg-border rounded-full relative overflow-hidden">
-                            <div className="absolute top-0 left-0 h-full bg-accent transition-all duration-500 z-10 rounded-full" style={{ width: `${g.current}%` }} />
-                            <div className="absolute top-0 left-0 h-full bg-primary/30 border-r-2 border-primary z-0" style={{ width: `${g.required}%` }} />
-                          </div>
-                          <div className="text-xs text-muted-foreground whitespace-nowrap w-24 text-right">
-                            {g.current}% / {g.required}%
-                            {g.gap > 0 && <span className="text-red-500 ml-1">(-{g.gap})</span>}
-                          </div>
+                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${cfg.bg} ${cfg.text}`}>
+                          {g.priority}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 h-2.5 bg-border rounded-full relative overflow-hidden">
+                          <div className="absolute top-0 left-0 h-full bg-accent transition-all duration-500 z-10 rounded-full" style={{ width: `${g.current}%` }} />
+                          <div className="absolute top-0 left-0 h-full bg-primary/30 border-r-2 border-primary z-0" style={{ width: `${g.required}%` }} />
+                        </div>
+                        <div className="text-xs text-muted-foreground whitespace-nowrap w-24 text-right">
+                          {g.current}% / {g.required}%
+                          {g.gap > 0 && <span className="text-red-500 ml-1">(-{g.gap})</span>}
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
-                <div className="mt-4 pt-3 border-t flex flex-wrap gap-3 text-xs text-muted-foreground font-medium">
-                  <div className="flex items-center gap-1.5"><div className="w-3 h-1.5 bg-accent rounded-sm" /> Your level</div>
-                  <div className="flex items-center gap-1.5"><div className="w-3 h-1.5 bg-primary rounded-sm" /> Required</div>
-                </div>
+                    </div>
+                  );
+                })}
               </div>
-            )}
-          </div>
+              <div className="mt-4 pt-3 border-t flex flex-wrap gap-3 text-xs text-muted-foreground font-medium">
+                <div className="flex items-center gap-1.5"><div className="w-3 h-1.5 bg-accent rounded-sm" /> Your level</div>
+                <div className="flex items-center gap-1.5"><div className="w-3 h-1.5 bg-primary rounded-sm" /> Required</div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

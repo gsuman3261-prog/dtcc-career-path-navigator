@@ -251,7 +251,7 @@ export default function GapAnalysis() {
             </div>
           ) : (
             <div data-testid="radar-chart" className="flex justify-center">
-              <ResponsiveContainer width={320} height={320}>
+              <ResponsiveContainer width={320} height={280}>
                 <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
                   <PolarGrid stroke="#e5e7eb" />
                   <PolarAngleAxis dataKey="skill" tick={{ fontSize: 11, fill: "#6b7280" }} />

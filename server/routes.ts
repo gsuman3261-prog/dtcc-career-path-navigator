@@ -69,5 +69,15 @@ export async function registerRoutes(
     res.json(activity);
   });
 
+  app.get("/api/courses", async (_req, res) => {
+    const allCourses = await storage.getCourses();
+    res.json(allCourses);
+  });
+
+  app.get("/api/courses/by-skill/:skill", async (req, res) => {
+    const courses = await storage.getCoursesBySkill(req.params.skill);
+    res.json(courses);
+  });
+
   return httpServer;
 }

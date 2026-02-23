@@ -29,6 +29,10 @@ export const api = {
         body: JSON.stringify({ skillName, level }),
       }),
   },
+  courses: {
+    list: () => fetchJSON<any[]>("/courses"),
+    bySkill: (skill: string) => fetchJSON<any[]>(`/courses/by-skill/${encodeURIComponent(skill)}`),
+  },
   activities: {
     list: (userId: number) => fetchJSON<any[]>(`/users/${userId}/activities`),
     create: (userId: number, data: { name: string; type: string; skill: string; done?: boolean }) =>

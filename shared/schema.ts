@@ -54,3 +54,17 @@ export const activities = pgTable("activities", {
 export const insertActivitySchema = createInsertSchema(activities).omit({ id: true });
 export type InsertActivity = z.infer<typeof insertActivitySchema>;
 export type Activity = typeof activities.$inferSelect;
+
+export const courses = pgTable("courses", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  provider: text("provider").notNull(),
+  skill: text("skill").notNull(),
+  duration: text("duration").notNull(),
+  level: text("level").notNull(),
+  url: text("url").notNull().default(""),
+});
+
+export const insertCourseSchema = createInsertSchema(courses).omit({ id: true });
+export type InsertCourse = z.infer<typeof insertCourseSchema>;
+export type Course = typeof courses.$inferSelect;

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { ArrowRight, Sparkles, TrendingUp, Clock } from "lucide-react";
+import { ArrowRight, Sparkles, TrendingUp, Clock, BookOpen, GraduationCap } from "lucide-react";
 
 export default function CareerPath() {
   const [fromId, setFromId] = useState<string>("1");
@@ -12,6 +12,11 @@ export default function CareerPath() {
   const { data: roles = [] } = useQuery({
     queryKey: ["/api/roles"],
     queryFn: api.roles.list,
+  });
+
+  const { data: courses = [] } = useQuery({
+    queryKey: ["/api/courses"],
+    queryFn: api.courses.list,
   });
 
   const fromRole = useMemo(() => roles.find((r: any) => r.id === parseInt(fromId)), [fromId, roles]);
@@ -146,6 +151,60 @@ export default function CareerPath() {
                   )}
                 </div>
               </div>
+            </div>
+          )}
+
+          {insights && (insights.newSkills.length > 0 || insights.upgradeSkills.length > 0) && (
+            <div className="bg-white border rounded-xl p-6 shadow-sm mt-6">
+              <h3 className="font-display font-bold text-lg mb-6 flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-primary" /> Recommended Courses
+              </h3>
+              <p className="text-sm text-muted-foreground mb-6">
+                Based on your skill gaps, here are courses to help you prepare for your target role.
+              </p>
+              {(() => {
+                const gapSkills = [...insights.newSkills, ...insights.upgradeSkills];
+                const recommendedCourses = courses.filter((c: any) => gapSkills.includes(c.skill));
+                const grouped = gapSkills.reduce((acc: Record<string, any[]>, skill: string) => {
+                  acc[skill] = recommendedCourses.filter((c: any) => c.skill === skill);
+                  return acc;
+                }, {});
+                
+                return Object.entries(grouped).filter(([, courses]) => courses.length > 0).map(([skill, skillCourses]: [string, any[]]) => (
+                  <div key={skill} className="mb-6 last:mb-0">
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className={`px-2.5 py-1 rounded-md text-xs font-bold ${
+                        insights.newSkills.includes(skill) 
+                          ? "bg-destructive/5 text-destructive border border-destructive/20" 
+                          : "bg-warning/10 text-warning border border-warning/20"
+                      }`}>
+                        {insights.newSkills.includes(skill) ? "New Skill" : "Upgrade"}
+                      </span>
+                      <span className="font-display font-bold text-sm">{skill}</span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {skillCourses.map((course: any) => (
+                        <div key={course.id} className="flex items-start gap-3 p-3 bg-secondary/50 border rounded-lg" data-testid={`course-${course.id}`}>
+                          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
+                            <GraduationCap className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-medium text-sm leading-tight">{course.name}</div>
+                            <div className="text-xs text-muted-foreground mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                              <span>{course.provider}</span>
+                              <span>{course.duration}</span>
+                              <span className={`font-semibold ${
+                                course.level === 'Beginner' ? 'text-accent' : 
+                                course.level === 'Intermediate' ? 'text-warning' : 'text-destructive'
+                              }`}>{course.level}</span>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ));
+              })()}
             </div>
           )}
         </>

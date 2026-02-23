@@ -3,7 +3,8 @@ import {
   type UserSkill, type InsertUserSkill,
   type Activity, type InsertActivity,
   type User, type InsertUser,
-  roles, userSkills, activities, users
+  type Course,
+  roles, userSkills, activities, users, courses
 } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -23,6 +24,9 @@ export interface IStorage {
   getActivities(userId: number): Promise<Activity[]>;
   createActivity(activity: InsertActivity): Promise<Activity>;
   toggleActivity(id: number): Promise<Activity | undefined>;
+
+  getCourses(): Promise<Course[]>;
+  getCoursesBySkill(skill: string): Promise<Course[]>;
 }
 
 const pool = new pg.Pool({
@@ -84,6 +88,14 @@ export class DatabaseStorage implements IStorage {
     if (!activity) return undefined;
     const [updated] = await db.update(activities).set({ done: !activity.done }).where(eq(activities.id, id)).returning();
     return updated;
+  }
+
+  async getCourses(): Promise<Course[]> {
+    return db.select().from(courses);
+  }
+
+  async getCoursesBySkill(skill: string): Promise<Course[]> {
+    return db.select().from(courses).where(eq(courses.skill, skill));
   }
 }
 
@@ -193,6 +205,86 @@ const SEED_ACTIVITIES_BY_USER: { userId: number; activities: { name: string; typ
   ]},
 ];
 
+const SEED_COURSES = [
+  { name: "Java Programming and Software Engineering Fundamentals", provider: "Coursera (Duke University)", skill: "Java", duration: "20 hours", level: "Beginner", url: "" },
+  { name: "Java In-Depth: Become a Complete Java Engineer", provider: "Udemy", skill: "Java", duration: "60 hours", level: "Advanced", url: "" },
+  { name: "Databases and SQL for Data Science", provider: "Coursera (IBM)", skill: "SQL", duration: "25 hours", level: "Beginner", url: "" },
+  { name: "Advanced SQL for Data Engineers", provider: "LinkedIn Learning", skill: "SQL", duration: "12 hours", level: "Advanced", url: "" },
+  { name: "Python for Everybody Specialization", provider: "Coursera (University of Michigan)", skill: "Python", duration: "30 hours", level: "Beginner", url: "" },
+  { name: "Python for Finance and Algorithmic Trading", provider: "Udemy", skill: "Python", duration: "18 hours", level: "Intermediate", url: "" },
+  { name: "Introduction to Linux", provider: "edX (Linux Foundation)", skill: "Linux", duration: "14 hours", level: "Beginner", url: "" },
+  { name: "Linux System Administration Essentials", provider: "LinkedIn Learning", skill: "Linux", duration: "10 hours", level: "Intermediate", url: "" },
+  { name: "Agile with Atlassian Jira", provider: "Coursera (Atlassian)", skill: "Agile/Scrum", duration: "12 hours", level: "Beginner", url: "" },
+  { name: "ICAgile Certified Professional (ICP)", provider: "ICAgile", skill: "Agile/Scrum", duration: "16 hours", level: "Intermediate", url: "" },
+  { name: "Version Control with Git", provider: "Coursera (Atlassian)", skill: "Git", duration: "8 hours", level: "Beginner", url: "" },
+  { name: "Financial Markets", provider: "Coursera (Yale University)", skill: "Financial Markets", duration: "33 hours", level: "Beginner", url: "" },
+  { name: "Capital Markets Immersion Program", provider: "FINRA Institute", skill: "Financial Markets", duration: "40 hours", level: "Intermediate", url: "" },
+  { name: "Continuous Integration and Continuous Delivery (CI/CD)", provider: "Coursera (IBM)", skill: "CI/CD", duration: "14 hours", level: "Intermediate", url: "" },
+  { name: "Selenium WebDriver with Java – Basics to Advanced", provider: "Udemy", skill: "Test Automation", duration: "32 hours", level: "Intermediate", url: "" },
+  { name: "Test Automation Foundations", provider: "LinkedIn Learning", skill: "Test Automation", duration: "6 hours", level: "Beginner", url: "" },
+  { name: "Postman: The Complete Guide – REST API Testing", provider: "Udemy", skill: "API Testing", duration: "15 hours", level: "Intermediate", url: "" },
+  { name: "API Testing Foundations", provider: "LinkedIn Learning", skill: "API Testing", duration: "4 hours", level: "Beginner", url: "" },
+  { name: "Apache JMeter – Performance & Load Testing", provider: "Udemy", skill: "Performance Testing", duration: "12 hours", level: "Intermediate", url: "" },
+  { name: "Business Analysis Foundations", provider: "LinkedIn Learning", skill: "Business Analysis", duration: "5 hours", level: "Beginner", url: "" },
+  { name: "Business Analysis & Process Management", provider: "Coursera (Rutgers University)", skill: "Business Analysis", duration: "16 hours", level: "Intermediate", url: "" },
+  { name: "Requirements Elicitation and Analysis", provider: "LinkedIn Learning", skill: "Requirements Gathering", duration: "4 hours", level: "Beginner", url: "" },
+  { name: "Improving Communication Skills", provider: "Coursera (University of Pennsylvania)", skill: "Communication", duration: "10 hours", level: "Beginner", url: "" },
+  { name: "Executive Communication for Leaders", provider: "LinkedIn Learning", skill: "Communication", duration: "6 hours", level: "Advanced", url: "" },
+  { name: "Google Data Analytics Professional Certificate", provider: "Coursera (Google)", skill: "Data Analysis", duration: "44 hours", level: "Beginner", url: "" },
+  { name: "Data Analysis with Python", provider: "edX (IBM)", skill: "Data Analysis", duration: "20 hours", level: "Intermediate", url: "" },
+  { name: "Stakeholder Management", provider: "LinkedIn Learning", skill: "Stakeholder Management", duration: "3 hours", level: "Intermediate", url: "" },
+  { name: "Lean Six Sigma Foundations", provider: "LinkedIn Learning", skill: "Process Improvement", duration: "5 hours", level: "Beginner", url: "" },
+  { name: "Data Visualization with Tableau", provider: "Coursera (UC Davis)", skill: "Data Visualization", duration: "20 hours", level: "Intermediate", url: "" },
+  { name: "ETL and Data Pipelines with Shell, Airflow and Kafka", provider: "Coursera (IBM)", skill: "ETL/Data Pipelines", duration: "15 hours", level: "Intermediate", url: "" },
+  { name: "Statistics with Python Specialization", provider: "Coursera (University of Michigan)", skill: "Statistics", duration: "30 hours", level: "Intermediate", url: "" },
+  { name: "Probability and Statistics", provider: "edX (MIT)", skill: "Statistics", duration: "18 hours", level: "Advanced", url: "" },
+  { name: "AWS Cloud Practitioner Essentials", provider: "AWS Training & Certification", skill: "Cloud (AWS/Azure)", duration: "6 hours", level: "Beginner", url: "" },
+  { name: "AWS Solutions Architect Associate", provider: "AWS Training & Certification", skill: "Cloud (AWS/Azure)", duration: "40 hours", level: "Intermediate", url: "" },
+  { name: "Azure Fundamentals (AZ-900)", provider: "Microsoft Learn", skill: "Cloud (AWS/Azure)", duration: "10 hours", level: "Beginner", url: "" },
+  { name: "Software Design and Architecture Specialization", provider: "Coursera (University of Alberta)", skill: "System Design", duration: "28 hours", level: "Intermediate", url: "" },
+  { name: "Grokking System Design Fundamentals", provider: "Udemy", skill: "System Design", duration: "24 hours", level: "Advanced", url: "" },
+  { name: "Leading Teams: Developing as a Leader", provider: "Coursera (University of Illinois)", skill: "Team Leadership", duration: "12 hours", level: "Intermediate", url: "" },
+  { name: "Cybersecurity Specialization", provider: "Coursera (University of Maryland)", skill: "Cybersecurity", duration: "30 hours", level: "Beginner", url: "" },
+  { name: "CISSP Certification Prep", provider: "(ISC)²", skill: "Cybersecurity", duration: "40 hours", level: "Advanced", url: "" },
+  { name: "Budgeting and Finance for Managers", provider: "LinkedIn Learning", skill: "Budget Management", duration: "5 hours", level: "Intermediate", url: "" },
+  { name: "Financial Risk Management (FRM Part I)", provider: "GARP", skill: "Risk Modeling", duration: "60 hours", level: "Advanced", url: "" },
+  { name: "Quantitative Risk Management Fundamentals", provider: "Coursera (University of Pennsylvania)", skill: "Risk Modeling", duration: "20 hours", level: "Intermediate", url: "" },
+  { name: "Stress Testing and Scenario Analysis", provider: "GARP", skill: "Stress Testing", duration: "10 hours", level: "Advanced", url: "" },
+  { name: "Financial Regulation Fundamentals", provider: "FINRA Institute", skill: "Regulatory Knowledge", duration: "12 hours", level: "Beginner", url: "" },
+  { name: "Regulatory Compliance in Financial Services", provider: "Coursera (Duke University)", skill: "Regulatory Knowledge", duration: "18 hours", level: "Intermediate", url: "" },
+  { name: "Model Risk Management and Validation", provider: "GARP", skill: "Model Validation", duration: "15 hours", level: "Advanced", url: "" },
+  { name: "Cryptography I", provider: "Coursera (Stanford University)", skill: "PKI/Cryptography", duration: "23 hours", level: "Intermediate", url: "" },
+  { name: "PKI and Certificate Management Fundamentals", provider: "ISACA", skill: "PKI/Cryptography", duration: "8 hours", level: "Beginner", url: "" },
+  { name: "Incident Response and Handling", provider: "(ISC)²", skill: "Incident Response", duration: "12 hours", level: "Intermediate", url: "" },
+  { name: "IT Automation with Python", provider: "Coursera (Google)", skill: "Automation", duration: "30 hours", level: "Beginner", url: "" },
+  { name: "Computer Networking Fundamentals", provider: "Coursera (Google)", skill: "Networking", duration: "20 hours", level: "Beginner", url: "" },
+  { name: "Building Client Relationships", provider: "LinkedIn Learning", skill: "Client Relations", duration: "3 hours", level: "Beginner", url: "" },
+  { name: "Creative Problem Solving", provider: "Coursera (University of Minnesota)", skill: "Problem Solving", duration: "10 hours", level: "Beginner", url: "" },
+  { name: "Attention to Detail Training", provider: "LinkedIn Learning", skill: "Attention to Detail", duration: "2 hours", level: "Beginner", url: "" },
+  { name: "Trade Lifecycle Management", provider: "FINRA Institute", skill: "Trade Processing", duration: "14 hours", level: "Intermediate", url: "" },
+  { name: "Post-Trade Processing and Settlement", provider: "Coursera (NYIF)", skill: "Settlement Operations", duration: "10 hours", level: "Intermediate", url: "" },
+  { name: "Excel Skills for Business Specialization", provider: "Coursera (Macquarie University)", skill: "Excel/VBA", duration: "24 hours", level: "Beginner", url: "" },
+  { name: "VBA for Excel – Automate Everything", provider: "Udemy", skill: "Excel/VBA", duration: "18 hours", level: "Intermediate", url: "" },
+  { name: "Project Management Professional (PMP) Prep", provider: "PMI", skill: "Project Management", duration: "35 hours", level: "Advanced", url: "" },
+  { name: "Google Project Management Certificate", provider: "Coursera (Google)", skill: "Project Management", duration: "20 hours", level: "Beginner", url: "" },
+  { name: "Financial Planning & Analysis (FP&A)", provider: "Coursera (University of Illinois)", skill: "Budgeting & Forecasting", duration: "16 hours", level: "Intermediate", url: "" },
+  { name: "Leading Change Management", provider: "LinkedIn Learning", skill: "Change Management", duration: "5 hours", level: "Intermediate", url: "" },
+  { name: "Vendor Management Fundamentals", provider: "LinkedIn Learning", skill: "Vendor Management", duration: "3 hours", level: "Beginner", url: "" },
+  { name: "Strategic Planning and Execution", provider: "Coursera (University of Virginia)", skill: "Strategic Planning", duration: "14 hours", level: "Intermediate", url: "" },
+  { name: "Digital Product Management", provider: "Coursera (University of Virginia)", skill: "Product Strategy", duration: "16 hours", level: "Intermediate", url: "" },
+  { name: "Product Strategy: Build and Launch", provider: "LinkedIn Learning", skill: "Product Strategy", duration: "6 hours", level: "Advanced", url: "" },
+  { name: "Blockchain Specialization", provider: "Coursera (University at Buffalo)", skill: "Blockchain/DLT", duration: "20 hours", level: "Intermediate", url: "" },
+  { name: "Digital Assets: Tokenization and DLT", provider: "CFA Institute", skill: "Digital Assets", duration: "10 hours", level: "Intermediate", url: "" },
+  { name: "CRM Fundamentals with Salesforce", provider: "Coursera (Salesforce)", skill: "CRM Systems", duration: "12 hours", level: "Beginner", url: "" },
+  { name: "Talent Sourcing and Recruiting", provider: "LinkedIn Learning", skill: "Talent Sourcing", duration: "4 hours", level: "Beginner", url: "" },
+  { name: "Employer Branding to Attract Talent", provider: "LinkedIn Learning", skill: "Employer Branding", duration: "3 hours", level: "Intermediate", url: "" },
+  { name: "Employee Relations and Engagement", provider: "SHRM", skill: "Employee Relations", duration: "8 hours", level: "Intermediate", url: "" },
+  { name: "Talent Management Strategy", provider: "SHRM", skill: "Talent Management", duration: "10 hours", level: "Intermediate", url: "" },
+  { name: "Employment Law Fundamentals", provider: "SHRM", skill: "Employment Law", duration: "12 hours", level: "Beginner", url: "" },
+  { name: "Financial Reporting and Analysis", provider: "Coursera (University of Illinois)", skill: "Financial Reporting", duration: "20 hours", level: "Intermediate", url: "" },
+  { name: "GAAP and IFRS Accounting Standards", provider: "Coursera (AICPA)", skill: "GAAP/IFRS", duration: "15 hours", level: "Intermediate", url: "" },
+];
+
 export async function seedDatabase() {
   try {
     const existingRoles = await db.select().from(roles);
@@ -228,6 +320,11 @@ export async function seedDatabase() {
         }
       }
       console.log("Seeded user activities");
+    }
+    const existingCourses = await db.select().from(courses);
+    if (existingCourses.length === 0) {
+      await db.insert(courses).values(SEED_COURSES);
+      console.log(`Seeded ${SEED_COURSES.length} courses`);
     }
   } catch (err) {
     console.error("Seed error:", err);

@@ -125,6 +125,9 @@ const SEED_USERS: InsertUser[] = [
   { name: 'Brandon Potyrala', email: 'brandon.potyrala@dtcc.com', avatar: 'BP', currentRoleId: 18 },
   { name: 'Victor Arimas', email: 'victor.arimas@dtcc.com', avatar: 'VA', currentRoleId: 6 },
   { name: 'Joel Mateo', email: 'joel.mateo@dtcc.com', avatar: 'JM', currentRoleId: 3 },
+  { name: 'Naven McBay', email: 'naven.mcbay@dtcc.com', avatar: 'NM', currentRoleId: 4 },
+  { name: 'Stephanie Pinos', email: 'stephanie.pinos@dtcc.com', avatar: 'SP', currentRoleId: 13 },
+  { name: 'Balaji Sarathkumar', email: 'balaji.sarathkumar@dtcc.com', avatar: 'BS', currentRoleId: 9 },
 ];
 
 const SEED_ROLES = [
@@ -193,6 +196,12 @@ const SEED_USER_SKILLS: { userId: number; skills: Record<string, number> }[] = [
   { userId: 5, skills: { 'Java': 55, 'SQL': 48, 'Python': 40, 'Linux': 45, 'Agile/Scrum': 52, 'Git': 60, 'Financial Markets': 32, 'CI/CD': 40, 'System Design': 28, 'Cloud (AWS/Azure)': 25 } },
   // Joel Mateo - Business Analysis Senior Associate aiming for Product Owner Associate Director
   { userId: 6, skills: { 'Business Analysis': 65, 'Requirements Gathering': 62, 'Communication': 60, 'Stakeholder Management': 55, 'Data Analysis': 50, 'Agile/Scrum': 58, 'SQL': 42, 'Financial Markets': 45, 'Process Improvement': 48, 'Excel/VBA': 52 } },
+  // Naven McBay - Data Analytics Senior Associate aiming for Associate Director
+  { userId: 7, skills: { 'SQL': 72, 'Python': 68, 'Data Analysis': 70, 'Data Visualization': 62, 'ETL/Data Pipelines': 55, 'Statistics': 52, 'Communication': 50, 'Financial Markets': 42, 'Cloud (AWS/Azure)': 40, 'System Design': 30 } },
+  // Stephanie Pinos - Clearance & Settlement Senior Analyst aiming for Portfolio Management Senior Associate
+  { userId: 8, skills: { 'Trade Processing': 52, 'Settlement Operations': 48, 'Excel/VBA': 53, 'Communication': 48, 'Financial Markets': 43, 'Problem Solving': 50, 'Attention to Detail': 58, 'Regulatory Knowledge': 33, 'Data Analysis': 35, 'Project Management': 28 } },
+  // Balaji Sarathkumar - Senior IT Security Analyst (PKI) aiming for Director, Cyber Defensive Operations
+  { userId: 9, skills: { 'Cybersecurity': 68, 'PKI/Cryptography': 75, 'Linux': 62, 'Cloud (AWS/Azure)': 48, 'Regulatory Knowledge': 52, 'Communication': 48, 'Incident Response': 42, 'Python': 38, 'Automation': 53, 'Threat Intelligence': 35 } },
 ];
 
 const SEED_ACTIVITIES_BY_USER: { userId: number; activities: { name: string; type: string; skill: string; done: boolean }[] }[] = [
@@ -240,6 +249,29 @@ const SEED_ACTIVITIES_BY_USER: { userId: number; activities: { name: string; typ
     { name: 'Google Data Analytics Professional Certificate', type: 'course', skill: 'Data Analysis', done: true },
     { name: 'Agile with Atlassian Jira', type: 'course', skill: 'Agile/Scrum', done: true },
     { name: 'Stakeholder Management Workshop', type: 'course', skill: 'Stakeholder Management', done: false },
+  ]},
+  { userId: 7, activities: [
+    { name: 'AWS Solutions Architect Associate', type: 'cert', skill: 'Cloud (AWS/Azure)', done: false },
+    { name: 'ETL and Data Pipelines with Shell, Airflow and Kafka', type: 'course', skill: 'ETL/Data Pipelines', done: true },
+    { name: 'DTCC Trade Data Lake Analytics Platform', type: 'project', skill: 'Data Analysis', done: false },
+    { name: 'Data Visualization with Tableau', type: 'course', skill: 'Data Visualization', done: true },
+    { name: 'Statistics with Python Specialization', type: 'course', skill: 'Statistics', done: false },
+  ]},
+  { userId: 8, activities: [
+    { name: 'Trade Lifecycle Management', type: 'course', skill: 'Trade Processing', done: true },
+    { name: 'Financial Markets', type: 'course', skill: 'Financial Markets', done: false },
+    { name: 'DTCC Corporate Actions Processing Enhancement', type: 'project', skill: 'Settlement Operations', done: false },
+    { name: 'Google Data Analytics Professional Certificate', type: 'course', skill: 'Data Analysis', done: false },
+    { name: 'PMP Certification – Project Management Professional', type: 'cert', skill: 'Project Management', done: false },
+    { name: 'Excel VBA for Financial Analysis', type: 'course', skill: 'Excel/VBA', done: true },
+  ]},
+  { userId: 9, activities: [
+    { name: 'CISSP Certification Prep', type: 'cert', skill: 'Cybersecurity', done: false },
+    { name: 'Incident Response and Handling', type: 'course', skill: 'Incident Response', done: true },
+    { name: 'DTCC Certificate Automation Platform', type: 'project', skill: 'Automation', done: false },
+    { name: 'AWS Cloud Practitioner Essentials', type: 'cert', skill: 'Cloud (AWS/Azure)', done: true },
+    { name: 'Python for Cybersecurity Operations', type: 'course', skill: 'Python', done: false },
+    { name: 'Threat Intelligence Fundamentals', type: 'course', skill: 'Threat Intelligence', done: false },
   ]},
 ];
 
@@ -358,6 +390,22 @@ const SEED_ROLE_HISTORY: InsertRoleHistory[] = [
   { userId: 6, roleTitle: 'Client Support Analyst', corporateTitle: 'Analyst', dept: 'Chief Client Office', startDate: '2020-01', endDate: '2021-09', achievement: 'Achieved highest client satisfaction scores in the Chief Client Office division' },
   { userId: 6, roleTitle: 'Junior Business Analyst', corporateTitle: 'Senior Analyst', dept: 'Information Technology', startDate: '2021-10', endDate: '2023-06', achievement: 'Documented requirements for NSCC risk engine modernization project' },
   { userId: 6, roleTitle: 'Business Analysis Senior Associate', corporateTitle: 'Senior Associate', dept: 'Information Technology', startDate: '2023-07', endDate: null, achievement: 'Serving as Scrum Master for two Agile squads on clearing platform enhancements' },
+
+  // Naven McBay (userId 7) — current: Data Analytics Senior Associate (ID 4)
+  { userId: 7, roleTitle: 'Data Engineering Intern', corporateTitle: 'Intern', dept: 'Information Technology', startDate: '2018-06', endDate: '2018-08', achievement: 'Built automated data quality monitoring dashboard for trade settlement data' },
+  { userId: 7, roleTitle: 'Data Analyst', corporateTitle: 'Analyst', dept: 'Information Technology', startDate: '2019-01', endDate: '2021-06', achievement: 'Created Python-based ETL pipeline processing 2M+ daily trade records for risk reporting' },
+  { userId: 7, roleTitle: 'Data Analytics Senior Associate', corporateTitle: 'Senior Associate', dept: 'Information Technology', startDate: '2021-07', endDate: null, achievement: 'Leading enterprise data lake analytics initiative for cross-asset trade surveillance' },
+
+  // Stephanie Pinos (userId 8) — current: Clearance & Settlement Senior Analyst (ID 13)
+  { userId: 8, roleTitle: 'Operations Support Intern', corporateTitle: 'Intern', dept: 'Enterprise Business Operations', startDate: '2021-06', endDate: '2021-08', achievement: 'Documented end-to-end settlement workflow for equity and fixed income operations' },
+  { userId: 8, roleTitle: 'Clearance & Settlement Analyst', corporateTitle: 'Analyst', dept: 'Enterprise Business Operations', startDate: '2022-01', endDate: '2023-09', achievement: 'Resolved 500+ trade exceptions monthly with 99.2% SLA compliance rate' },
+  { userId: 8, roleTitle: 'Clearance & Settlement Senior Analyst', corporateTitle: 'Senior Analyst', dept: 'Enterprise Business Operations', startDate: '2023-10', endDate: null, achievement: 'Leading corporate actions processing enhancement for T+1 settlement compliance' },
+
+  // Balaji Sarathkumar (userId 9) — current: Senior IT Security Analyst (PKI) (ID 9)
+  { userId: 9, roleTitle: 'IT Security Intern', corporateTitle: 'Intern', dept: 'Risk Management', startDate: '2016-06', endDate: '2016-08', achievement: 'Conducted vulnerability assessment of internal certificate management systems' },
+  { userId: 9, roleTitle: 'Security Operations Analyst', corporateTitle: 'Analyst', dept: 'Information Technology', startDate: '2017-01', endDate: '2019-12', achievement: 'Implemented automated SSL certificate monitoring across 3,000+ endpoints' },
+  { userId: 9, roleTitle: 'IT Security Analyst', corporateTitle: 'Senior Analyst', dept: 'Risk Management', startDate: '2020-01', endDate: '2022-06', achievement: 'Led migration to hardware security modules (HSMs) for key management' },
+  { userId: 9, roleTitle: 'Senior IT Security Analyst (PKI)', corporateTitle: 'Senior Associate', dept: 'Risk Management', startDate: '2022-07', endDate: null, achievement: 'Driving zero-trust PKI architecture and automated certificate lifecycle management' },
 ];
 
 export async function seedDatabase() {
@@ -457,6 +505,13 @@ export async function seedDatabase() {
     if (existingHistory.length === 0) {
       await db.insert(roleHistory).values(SEED_ROLE_HISTORY);
       console.log(`Seeded ${SEED_ROLE_HISTORY.length} role history entries`);
+    } else {
+      const existingUserIds = new Set(existingHistory.map(h => h.userId));
+      const newEntries = SEED_ROLE_HISTORY.filter(h => !existingUserIds.has(h.userId));
+      if (newEntries.length > 0) {
+        await db.insert(roleHistory).values(newEntries);
+        console.log(`Added ${newEntries.length} new role history entries`);
+      }
     }
 
     const existingCourses = await db.select().from(courses);

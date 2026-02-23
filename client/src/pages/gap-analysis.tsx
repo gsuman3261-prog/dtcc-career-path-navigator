@@ -240,8 +240,8 @@ export default function GapAnalysis() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-        <div className="bg-white border rounded-xl p-6 shadow-sm">
-          <h3 className="font-display font-bold text-lg mb-6 flex items-center gap-2">
+        <div className="bg-white border rounded-xl p-4 shadow-sm">
+          <h3 className="font-display font-bold text-lg mb-2 flex items-center gap-2">
             <Radar className="w-5 h-5 text-primary" /> Skills Comparison
           </h3>
           {!targetRole ? (

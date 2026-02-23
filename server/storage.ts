@@ -341,6 +341,34 @@ export async function seedDatabase() {
         }
       }
       console.log("Seeded user activities");
+    } else {
+      for (const seedUser of SEED_USERS) {
+        const existing = existingUsers.find(u => u.id === SEED_USERS.indexOf(seedUser) + 1);
+        if (existing && (existing.name !== seedUser.name || existing.email !== seedUser.email || existing.avatar !== seedUser.avatar || existing.currentRoleId !== seedUser.currentRoleId)) {
+          await db.update(users).set({ name: seedUser.name, email: seedUser.email, avatar: seedUser.avatar, currentRoleId: seedUser.currentRoleId }).where(eq(users.id, existing.id));
+        }
+      }
+      const maxExistingId = Math.max(...existingUsers.map(u => u.id));
+      const newUsers = SEED_USERS.filter((_, i) => i + 1 > maxExistingId);
+      if (newUsers.length > 0) {
+        const inserted = await db.insert(users).values(newUsers).returning();
+        console.log(`Added ${inserted.length} new users`);
+        for (const user of inserted) {
+          const skillData = SEED_USER_SKILLS.find(s => s.userId === user.id);
+          if (skillData) {
+            const skillRows = Object.entries(skillData.skills).map(([skillName, level]) => ({
+              userId: user.id, skillName, level,
+            }));
+            if (skillRows.length > 0) await db.insert(userSkills).values(skillRows);
+          }
+          const actData = SEED_ACTIVITIES_BY_USER.find(a => a.userId === user.id);
+          if (actData) {
+            const actRows = actData.activities.map(a => ({ ...a, userId: user.id }));
+            if (actRows.length > 0) await db.insert(activities).values(actRows);
+          }
+        }
+      }
+      console.log("Synced user data");
     }
     const existingCourses = await db.select().from(courses);
     if (existingCourses.length === 0) {

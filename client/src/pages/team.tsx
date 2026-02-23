@@ -56,7 +56,7 @@ export default function TeamDashboard() {
       members: data.members,
     })).sort((a, b) => b.avgGap - a.avgGap);
 
-    const gaps = allSkills.filter(s => s.avgGap > 10);
+    const gaps = allSkills.filter(s => s.avgGap > 0);
     const strengths = allSkills.filter(s => s.avgGap <= 0);
 
     return { allSkills, gaps, strengths };
@@ -243,7 +243,7 @@ export default function TeamDashboard() {
             const requiredSkills = member.role?.skills as Record<string, number> || {};
             const memberGaps = Object.entries(requiredSkills)
               .map(([skill, required]) => ({ skill, required, current: memberSkills[skill] || 0, gap: required - (memberSkills[skill] || 0) }))
-              .filter(g => g.gap > 10)
+              .filter(g => g.gap > 0)
               .sort((a, b) => b.gap - a.gap);
             const completedActivities = member.activities?.filter((a: any) => a.done).length || 0;
             const totalActivities = member.activities?.length || 0;

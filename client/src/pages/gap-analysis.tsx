@@ -250,8 +250,8 @@ export default function GapAnalysis() {
               Select roles to see your skills comparison chart
             </div>
           ) : (
-            <div data-testid="radar-chart">
-              <ResponsiveContainer width="100%" height={350}>
+            <div data-testid="radar-chart" className="flex justify-center">
+              <ResponsiveContainer width={320} height={320}>
                 <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
                   <PolarGrid stroke="#e5e7eb" />
                   <PolarAngleAxis dataKey="skill" tick={{ fontSize: 11, fill: "#6b7280" }} />

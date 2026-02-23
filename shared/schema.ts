@@ -27,6 +27,7 @@ export const roles = pgTable("roles", {
   desc: text("desc").notNull(),
   skills: jsonb("skills").notNull().$type<Record<string, number>>(),
   reqNumber: text("req_number").notNull().default(""),
+  hiringManagerId: integer("hiring_manager_id"),
 });
 
 export const insertRoleSchema = createInsertSchema(roles).omit({ id: true });

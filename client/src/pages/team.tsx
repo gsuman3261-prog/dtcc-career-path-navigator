@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { useUser } from "@/lib/user-context";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Users, AlertTriangle, BookOpen, ExternalLink, ChevronDown, ChevronUp, TrendingUp, ShieldAlert } from "lucide-react";
+import { Users, AlertTriangle, BookOpen, ExternalLink, ChevronDown, ChevronUp, TrendingUp, ShieldAlert, Briefcase } from "lucide-react";
 
 export default function TeamDashboard() {
   const { currentUserId } = useUser();
@@ -24,6 +24,11 @@ export default function TeamDashboard() {
     staleTime: 0,
     refetchInterval: 10000,
     refetchOnWindowFocus: true,
+  });
+
+  const { data: openRoles = [] } = useQuery({
+    queryKey: ["/api/open-roles", currentUserId],
+    queryFn: () => api.team.getOpenRoles(currentUserId),
   });
 
   const { data: allCourses = [] } = useQuery({
@@ -118,7 +123,7 @@ export default function TeamDashboard() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-white rounded-2xl border border-border p-5 shadow-sm">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -127,6 +132,17 @@ export default function TeamDashboard() {
             <div>
               <div className="text-2xl font-bold font-display" data-testid="text-team-count">{teamMembers.length}</div>
               <div className="text-sm text-muted-foreground">Team Members</div>
+            </div>
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl border border-border p-5 shadow-sm">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+              <Briefcase className="w-5 h-5 text-blue-600" />
+            </div>
+            <div>
+              <div className="text-2xl font-bold font-display" data-testid="text-open-roles-count">{openRoles.length}</div>
+              <div className="text-sm text-muted-foreground">Open Roles</div>
             </div>
           </div>
         </div>
@@ -153,6 +169,49 @@ export default function TeamDashboard() {
           </div>
         </div>
       </div>
+
+      {openRoles.length > 0 && (
+        <div className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-border">
+            <h2 className="font-display text-lg font-bold flex items-center gap-2">
+              <Briefcase className="w-5 h-5 text-blue-600" />
+              Open Roles
+              <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium">{openRoles.length}</span>
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1">Job vacancies you are currently hiring for</p>
+          </div>
+          <div className="divide-y divide-border">
+            {openRoles.map((role: any) => (
+              <div key={role.id} className="px-6 py-4 flex items-center justify-between hover:bg-secondary/30 transition-colors" data-testid={`open-role-${role.id}`}>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-lg">
+                    {role.icon}
+                  </div>
+                  <div>
+                    <div className="font-semibold text-sm">{role.title}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {role.dept} · {role.corporateTitle} · Level {role.level}
+                    </div>
+                    {role.reqNumber && (
+                      <div className="text-xs text-blue-600 font-medium mt-0.5">Req #{role.reqNumber}</div>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs px-2.5 py-1 rounded-full bg-green-100 text-green-700 font-medium">Open</span>
+                  <button
+                    onClick={() => setLocation(`/roles/${role.id}`)}
+                    className="text-xs px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-medium"
+                    data-testid={`btn-view-role-${role.id}`}
+                  >
+                    View Details
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="bg-white rounded-2xl border border-border shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-border">

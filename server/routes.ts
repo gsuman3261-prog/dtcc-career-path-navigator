@@ -97,6 +97,12 @@ export async function registerRoutes(
     res.json({ isManager });
   });
 
+  app.get("/api/users/:userId/open-roles", async (req, res) => {
+    const userId = parseInt(req.params.userId);
+    const openRoles = await storage.getOpenRolesForManager(userId);
+    res.json(openRoles);
+  });
+
   app.get("/api/users/:userId/team", async (req, res) => {
     res.set("Cache-Control", "no-store, no-cache, must-revalidate");
     res.set("Pragma", "no-cache");

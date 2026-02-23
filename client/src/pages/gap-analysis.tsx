@@ -1,5 +1,6 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useSearch } from "wouter";
 import { api } from "@/lib/api";
 import { queryClient } from "@/lib/queryClient";
 import { useUser } from "@/lib/user-context";
@@ -9,9 +10,26 @@ import { Slider } from "@/components/ui/slider";
 import { Settings, Target, BarChart2 } from "lucide-react";
 
 export default function GapAnalysis() {
-  const { currentUserId } = useUser();
-  const [currentRoleId, setCurrentRoleId] = useState<string>("2");
-  const [targetRoleId, setTargetRoleId] = useState<string>("3");
+  const { currentUserId, currentUser } = useUser();
+  const searchString = useSearch();
+  const params = new URLSearchParams(searchString);
+  const targetFromUrl = params.get("target");
+
+  const defaultCurrentRole = currentUser?.currentRoleId?.toString() || "1";
+  const [currentRoleId, setCurrentRoleId] = useState<string>(defaultCurrentRole);
+  const [targetRoleId, setTargetRoleId] = useState<string>(targetFromUrl || "");
+
+  useEffect(() => {
+    if (currentUser?.currentRoleId) {
+      setCurrentRoleId(currentUser.currentRoleId.toString());
+    }
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (targetFromUrl) {
+      setTargetRoleId(targetFromUrl);
+    }
+  }, [targetFromUrl]);
 
   const { data: roles = [] } = useQuery({
     queryKey: ["/api/roles"],

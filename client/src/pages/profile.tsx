@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useUser } from "@/lib/user-context";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { User, Briefcase, BarChart2, GraduationCap, Award, CheckCircle2, Circle, Users, Plus, Pencil, Trash2, X, Check } from "lucide-react";
+import { User, Briefcase, BarChart2, GraduationCap, Award, CheckCircle2, Circle, Users, Plus, Pencil, Trash2, X, Check, History, ArrowUp, Star } from "lucide-react";
 
 export default function Profile() {
   const { currentUserId, currentUser } = useUser();
@@ -28,6 +28,11 @@ export default function Profile() {
   const { data: activities = [] } = useQuery({
     queryKey: ["/api/activities", currentUserId],
     queryFn: () => api.activities.list(currentUserId),
+  });
+
+  const { data: roleHistoryData = [] } = useQuery({
+    queryKey: ["/api/role-history", currentUserId],
+    queryFn: () => api.roleHistory.list(currentUserId),
   });
 
   const upsertMutation = useMutation({
@@ -57,6 +62,10 @@ export default function Profile() {
   const sortedSkills = useMemo(() => {
     return [...userSkillsData].sort((a: any, b: any) => b.level - a.level);
   }, [userSkillsData]);
+
+  const sortedHistory = useMemo(() => {
+    return [...roleHistoryData].sort((a: any, b: any) => b.startDate.localeCompare(a.startDate));
+  }, [roleHistoryData]);
 
   const completedActivities = activities.filter((a: any) => a.done);
   const inProgressActivities = activities.filter((a: any) => !a.done);
@@ -315,6 +324,83 @@ export default function Profile() {
                     )}
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white border rounded-xl p-6 shadow-sm" data-testid="profile-role-history">
+            <h3 className="font-display font-bold text-lg mb-6 flex items-center gap-2">
+              <History className="w-5 h-5 text-primary" /> Role History
+            </h3>
+            {sortedHistory.length === 0 ? (
+              <div className="text-center p-8 text-muted-foreground border border-dashed rounded-lg bg-secondary/50">
+                <Briefcase className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                No role history available yet.
+              </div>
+            ) : (
+              <div className="relative">
+                <div className="absolute left-[18px] top-3 bottom-3 w-0.5 bg-gradient-to-b from-primary via-primary/40 to-border" />
+                <div className="space-y-0">
+                  {sortedHistory.map((entry: any, index: number) => {
+                    const isCurrent = !entry.endDate;
+                    const formatDate = (d: string) => {
+                      const [year, month] = d.split('-');
+                      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                      return `${months[parseInt(month) - 1]} ${year}`;
+                    };
+                    const dateRange = isCurrent
+                      ? `${formatDate(entry.startDate)} - Present`
+                      : `${formatDate(entry.startDate)} - ${formatDate(entry.endDate)}`;
+
+                    return (
+                      <div key={entry.id} className="relative pl-11 pb-6 last:pb-0 group" data-testid={`role-history-${entry.id}`}>
+                        <div className={`absolute left-2 top-1.5 w-[14px] h-[14px] rounded-full border-2 transition-colors ${
+                          isCurrent
+                            ? 'bg-primary border-primary shadow-sm shadow-primary/30'
+                            : 'bg-white border-primary/40 group-hover:border-primary'
+                        }`}>
+                          {isCurrent && <div className="absolute inset-0 rounded-full animate-ping bg-primary/20" />}
+                        </div>
+
+                        <div className={`rounded-xl p-4 transition-all ${
+                          isCurrent
+                            ? 'bg-primary/5 border border-primary/20'
+                            : 'bg-secondary/30 border border-transparent hover:border-border hover:bg-secondary/50'
+                        }`}>
+                          <div className="flex items-start justify-between gap-3 mb-1">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <h4 className="font-display font-bold text-sm">{entry.roleTitle}</h4>
+                                {isCurrent && (
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary text-primary-foreground">
+                                    Current
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2 mt-0.5">
+                                <span className="text-xs font-medium text-primary/80">{entry.corporateTitle}</span>
+                                <span className="text-xs text-muted-foreground">|</span>
+                                <span className="text-xs text-muted-foreground">{entry.dept}</span>
+                              </div>
+                            </div>
+                            <div className="text-xs text-muted-foreground whitespace-nowrap font-medium">{dateRange}</div>
+                          </div>
+                          {entry.achievement && (
+                            <div className="flex items-start gap-2 mt-2 pt-2 border-t border-border/50">
+                              <Star className="w-3.5 h-3.5 text-warning flex-shrink-0 mt-0.5" />
+                              <p className="text-xs text-muted-foreground leading-relaxed">{entry.achievement}</p>
+                            </div>
+                          )}
+                          {index < sortedHistory.length - 1 && !isCurrent && (
+                            <div className="absolute -left-[1px] top-6 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <ArrowUp className="w-3 h-3 text-primary/40" />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>

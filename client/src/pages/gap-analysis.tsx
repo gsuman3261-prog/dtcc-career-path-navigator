@@ -239,20 +239,20 @@ export default function GapAnalysis() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
-        <div className="bg-white border rounded-xl p-4 shadow-sm">
-          <h3 className="font-display font-bold text-lg mb-2 flex items-center gap-2">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6 items-start">
+        <div className="bg-white border rounded-xl px-4 py-3 shadow-sm">
+          <h3 className="font-display font-bold text-lg mb-1 flex items-center gap-2">
             <Radar className="w-5 h-5 text-primary" /> Skills Comparison
           </h3>
           {!targetRole ? (
-            <div className="text-center p-8 text-muted-foreground border border-dashed rounded-lg bg-secondary/50">
+            <div className="text-center p-6 text-muted-foreground border border-dashed rounded-lg bg-secondary/50">
               <Radar className="w-8 h-8 mx-auto mb-2 opacity-50" />
               Select roles to see your skills comparison chart
             </div>
           ) : (
             <div data-testid="radar-chart" className="flex justify-center">
-              <ResponsiveContainer width={320} height={280}>
-                <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
+              <ResponsiveContainer width={300} height={260}>
+                <RadarChart cx="50%" cy="50%" outerRadius="65%" data={radarData}>
                   <PolarGrid stroke="#e5e7eb" />
                   <PolarAngleAxis dataKey="skill" tick={{ fontSize: 11, fill: "#6b7280" }} />
                   <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 10 }} tickCount={6} />

@@ -42,7 +42,7 @@ export const api = {
   },
   team: {
     isManager: (userId: number) => fetchJSON<{ isManager: boolean }>(`/users/${userId}/is-manager`),
-    getMembers: (userId: number) => fetchJSON<any[]>(`/users/${userId}/team`),
+    getMembers: (userId: number) => fetchJSON<any[]>(`/users/${userId}/team?_t=${Date.now()}`),
   },
   activities: {
     list: (userId: number) => fetchJSON<any[]>(`/users/${userId}/activities`),

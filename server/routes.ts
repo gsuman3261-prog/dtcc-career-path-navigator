@@ -98,6 +98,9 @@ export async function registerRoutes(
   });
 
   app.get("/api/users/:userId/team", async (req, res) => {
+    res.set("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.set("Pragma", "no-cache");
+    res.set("Expires", "0");
     const userId = parseInt(req.params.userId);
     const teamMembers = await storage.getTeamMembers(userId);
     const teamData = await Promise.all(teamMembers.map(async (member) => {

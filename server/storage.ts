@@ -136,8 +136,8 @@ const SEED_USERS: InsertUser[] = [
   { name: 'Johnny Garcia', email: 'johnny.garcia@dtcc.com', avatar: 'JG', currentRoleId: 12, managerId: 1 },
   { name: 'Brandon Potyrala', email: 'brandon.potyrala@dtcc.com', avatar: 'BP', currentRoleId: 18, managerId: null },
   { name: 'Victor Arimas', email: 'victor.arimas@dtcc.com', avatar: 'VA', currentRoleId: 6, managerId: null },
-  { name: 'Joel Mateo', email: 'joel.mateo@dtcc.com', avatar: 'JM', currentRoleId: 3, managerId: null },
-  { name: 'Naven McBay', email: 'naven.mcbay@dtcc.com', avatar: 'NM', currentRoleId: 4, managerId: null },
+  { name: 'Joel Mateo', email: 'joel.mateo@dtcc.com', avatar: 'JM', currentRoleId: 3, managerId: 4 },
+  { name: 'Naven McBay', email: 'naven.mcbay@dtcc.com', avatar: 'NM', currentRoleId: 4, managerId: 4 },
   { name: 'Stephanie Pinos', email: 'stephanie.pinos@dtcc.com', avatar: 'SP', currentRoleId: 13, managerId: null },
   { name: 'Balaji Sarathkumar', email: 'balaji.sarathkumar@dtcc.com', avatar: 'BS', currentRoleId: 9, managerId: 1 },
 ];

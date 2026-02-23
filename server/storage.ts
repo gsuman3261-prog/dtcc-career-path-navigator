@@ -323,6 +323,43 @@ const SEED_COURSES = [
   { name: "GAAP and IFRS Accounting Standards", provider: "Coursera (AICPA)", skill: "GAAP/IFRS", duration: "15 hours", level: "Intermediate", url: "https://www.coursera.org/learn/accounting-standards" },
 ];
 
+const SEED_ROLE_HISTORY: InsertRoleHistory[] = [
+  // Gurvinder Suman (userId 1) — current: Associate Director, Software Engineering (ID 5)
+  { userId: 1, roleTitle: 'Technology Intern', corporateTitle: 'Intern', dept: 'Information Technology', startDate: '2012-06', endDate: '2012-08', achievement: 'Built automated regression test suite for settlement reconciliation module' },
+  { userId: 1, roleTitle: 'Software Engineer', corporateTitle: 'Senior Analyst', dept: 'Information Technology', startDate: '2013-01', endDate: '2016-03', achievement: 'Led migration of legacy COBOL batch processes to Java-based microservices' },
+  { userId: 1, roleTitle: 'SDET (Java Automation Engineer)', corporateTitle: 'Senior Associate', dept: 'Information Technology', startDate: '2016-04', endDate: '2019-06', achievement: 'Designed end-to-end test automation framework adopted across 12 engineering squads' },
+  { userId: 1, roleTitle: 'Software Engineering Manager', corporateTitle: 'Vice President', dept: 'Information Technology', startDate: '2019-07', endDate: '2022-12', achievement: 'Managed team of 8 engineers delivering NSCC clearing platform modernization' },
+  { userId: 1, roleTitle: 'Associate Director, Software Engineering', corporateTitle: 'Associate Director', dept: 'Information Technology', startDate: '2023-01', endDate: null, achievement: 'Leading cloud migration initiative for core clearing infrastructure to AWS' },
+
+  // Nicholas LaCombe (userId 2) — current: Market Risk Senior Associate (ID 7)
+  { userId: 2, roleTitle: 'Risk Analytics Intern', corporateTitle: 'Intern', dept: 'Risk Management', startDate: '2019-06', endDate: '2019-08', achievement: 'Developed Python-based VaR backtesting tool for equity margin models' },
+  { userId: 2, roleTitle: 'Credit Risk Analyst', corporateTitle: 'Analyst', dept: 'Risk Management', startDate: '2020-01', endDate: '2022-03', achievement: 'Automated clearing member credit exposure reporting, reducing manual effort by 60%' },
+  { userId: 2, roleTitle: 'Market Risk Senior Associate', corporateTitle: 'Senior Associate', dept: 'Risk Management', startDate: '2022-04', endDate: null, achievement: 'Led stress testing enhancements for FICC margin methodology review' },
+
+  // Johnny Garcia (userId 3) — current: Portfolio Management Senior Associate (ID 12)
+  { userId: 3, roleTitle: 'Operations Analyst', corporateTitle: 'Analyst', dept: 'Enterprise Business Operations', startDate: '2017-06', endDate: '2019-08', achievement: 'Streamlined trade exception reporting process, reducing resolution time by 40%' },
+  { userId: 3, roleTitle: 'Project Coordinator', corporateTitle: 'Senior Analyst', dept: 'Enterprise Business Operations', startDate: '2019-09', endDate: '2021-12', achievement: 'Coordinated cross-functional T+1 settlement readiness program across 5 departments' },
+  { userId: 3, roleTitle: 'Portfolio Management Senior Associate', corporateTitle: 'Senior Associate', dept: 'Enterprise Business Operations', startDate: '2022-01', endDate: null, achievement: 'Implemented enterprise portfolio dashboard used by C-suite for strategic planning' },
+
+  // Brandon Potyrala (userId 4) — current: Product Owner Director (ID 18)
+  { userId: 4, roleTitle: 'Business Analyst', corporateTitle: 'Analyst', dept: 'Product Management', startDate: '2011-01', endDate: '2013-06', achievement: 'Documented requirements for DTCC\'s first real-time trade reporting platform' },
+  { userId: 4, roleTitle: 'Technical Product Manager, DTCC Digital', corporateTitle: 'Senior Associate', dept: 'Product Management', startDate: '2013-07', endDate: '2017-03', achievement: 'Launched DTCC\'s blockchain pilot for credit default swap reporting' },
+  { userId: 4, roleTitle: 'Product Owner Associate Director (Equity Clearing & Settlement)', corporateTitle: 'Associate Director', dept: 'Product Management', startDate: '2017-04', endDate: '2021-09', achievement: 'Drove T+1 settlement product strategy achieving 98% industry readiness' },
+  { userId: 4, roleTitle: 'Product Owner Director (ITP/DTCC Digital)', corporateTitle: 'Director', dept: 'Product Management', startDate: '2021-10', endDate: null, achievement: 'Overseeing digital asset custody and tokenization product portfolio' },
+
+  // Victor Arimas (userId 5) — current: Director, Cyber Defensive Operations (ID 6)
+  { userId: 5, roleTitle: 'Security Operations Analyst', corporateTitle: 'Analyst', dept: 'Information Technology', startDate: '2010-03', endDate: '2012-12', achievement: 'Implemented SIEM monitoring for clearing platform infrastructure' },
+  { userId: 5, roleTitle: 'Senior IT Security Analyst (PKI)', corporateTitle: 'Senior Associate', dept: 'Risk Management', startDate: '2013-01', endDate: '2016-06', achievement: 'Led PKI infrastructure overhaul, migrating to SHA-256 certificates enterprise-wide' },
+  { userId: 5, roleTitle: 'Cybersecurity Manager', corporateTitle: 'Vice President', dept: 'Information Technology', startDate: '2016-07', endDate: '2020-03', achievement: 'Built threat intelligence program and established FS-ISAC partnership' },
+  { userId: 5, roleTitle: 'Associate Director, Security Operations', corporateTitle: 'Associate Director', dept: 'Information Technology', startDate: '2020-04', endDate: '2023-06', achievement: 'Led incident response for critical market infrastructure during 2020 volatility events' },
+  { userId: 5, roleTitle: 'Director, Cyber Defensive Operations', corporateTitle: 'Director', dept: 'Information Technology', startDate: '2023-07', endDate: null, achievement: 'Driving SOAR platform implementation reducing mean-time-to-respond by 70%' },
+
+  // Joel Mateo (userId 6) — current: Business Analysis Senior Associate (ID 3)
+  { userId: 6, roleTitle: 'Client Support Analyst', corporateTitle: 'Analyst', dept: 'Chief Client Office', startDate: '2020-01', endDate: '2021-09', achievement: 'Achieved highest client satisfaction scores in the Chief Client Office division' },
+  { userId: 6, roleTitle: 'Junior Business Analyst', corporateTitle: 'Senior Analyst', dept: 'Information Technology', startDate: '2021-10', endDate: '2023-06', achievement: 'Documented requirements for NSCC risk engine modernization project' },
+  { userId: 6, roleTitle: 'Business Analysis Senior Associate', corporateTitle: 'Senior Associate', dept: 'Information Technology', startDate: '2023-07', endDate: null, achievement: 'Serving as Scrum Master for two Agile squads on clearing platform enhancements' },
+];
+
 export async function seedDatabase() {
   try {
     const existingRoles = await db.select().from(roles);
@@ -335,6 +372,7 @@ export async function seedDatabase() {
       firstRoleId !== 1;
 
     if (dataOutdated) {
+      await db.delete(roleHistory);
       await db.delete(activities);
       await db.delete(userSkills);
       await db.delete(users);
@@ -346,6 +384,7 @@ export async function seedDatabase() {
       await pool.query("ALTER SEQUENCE user_skills_id_seq RESTART WITH 1");
       await pool.query("ALTER SEQUENCE activities_id_seq RESTART WITH 1");
       await pool.query("ALTER SEQUENCE courses_id_seq RESTART WITH 1");
+      await pool.query("ALTER SEQUENCE role_history_id_seq RESTART WITH 1");
       await pool.end();
       console.log("Cleared outdated data, re-seeding...");
 
@@ -377,6 +416,9 @@ export async function seedDatabase() {
         }
       }
       console.log("Seeded user activities");
+
+      await db.insert(roleHistory).values(SEED_ROLE_HISTORY);
+      console.log(`Seeded ${SEED_ROLE_HISTORY.length} role history entries`);
 
       await db.insert(courses).values(SEED_COURSES);
       console.log(`Seeded ${SEED_COURSES.length} courses`);
@@ -411,6 +453,12 @@ export async function seedDatabase() {
       }
       console.log("Synced user data");
     }
+    const existingHistory = await db.select().from(roleHistory);
+    if (existingHistory.length === 0) {
+      await db.insert(roleHistory).values(SEED_ROLE_HISTORY);
+      console.log(`Seeded ${SEED_ROLE_HISTORY.length} role history entries`);
+    }
+
     const existingCourses = await db.select().from(courses);
     if (existingCourses.length === 0) {
       await db.insert(courses).values(SEED_COURSES);

@@ -33,6 +33,9 @@ export const api = {
         method: "DELETE",
       }),
   },
+  roleHistory: {
+    list: (userId: number) => fetchJSON<any[]>(`/users/${userId}/role-history`),
+  },
   courses: {
     list: () => fetchJSON<any[]>("/courses"),
     bySkill: (skill: string) => fetchJSON<any[]>(`/courses/by-skill/${encodeURIComponent(skill)}`),

@@ -91,51 +91,74 @@ export const storage = new DatabaseStorage();
 
 const SEED_USERS: InsertUser[] = [
   { name: 'Alex Johnson', email: 'alex.johnson@dtcc.com', avatar: 'AJ', currentRoleId: 2 },
-  { name: 'Maria Chen', email: 'maria.chen@dtcc.com', avatar: 'MC', currentRoleId: 1 },
-  { name: 'David Park', email: 'david.park@dtcc.com', avatar: 'DP', currentRoleId: 3 },
-  { name: 'Sarah Williams', email: 'sarah.williams@dtcc.com', avatar: 'SW', currentRoleId: 5 },
+  { name: 'Maria Chen', email: 'maria.chen@dtcc.com', avatar: 'MC', currentRoleId: 5 },
+  { name: 'David Park', email: 'david.park@dtcc.com', avatar: 'DP', currentRoleId: 7 },
+  { name: 'Sarah Williams', email: 'sarah.williams@dtcc.com', avatar: 'SW', currentRoleId: 10 },
 ];
 
 const SEED_ROLES = [
-  { title: 'Junior Engineer', dept: 'Engineering', level: 1, icon: '👨‍💻', yrs: '0–2 yrs', desc: 'Entry-level engineer building features and fixing bugs under guidance.', skills: { 'JavaScript': 50, 'React': 40, 'Node.js': 30, 'Git': 60 } },
-  { title: 'Software Engineer', dept: 'Engineering', level: 2, icon: '⚙️', yrs: '2–4 yrs', desc: 'Core team member developing robust components and participating in code reviews.', skills: { 'JavaScript': 75, 'React': 70, 'Node.js': 60, 'Git': 80, 'System Design': 30, 'Testing': 60 } },
-  { title: 'Senior Engineer', dept: 'Engineering', level: 3, icon: '🚀', yrs: '4–7 yrs', desc: 'Leads complex projects, mentors juniors, and designs scalable architecture.', skills: { 'JavaScript': 90, 'React': 85, 'Node.js': 80, 'Git': 90, 'System Design': 70, 'Testing': 85, 'Mentorship': 60 } },
-  { title: 'Lead Engineer', dept: 'Engineering', level: 4, icon: '👑', yrs: '7+ yrs', desc: 'Technical owner of entire domains, aligns engineering with business goals.', skills: { 'JavaScript': 95, 'React': 90, 'Node.js': 90, 'Git': 95, 'System Design': 90, 'Testing': 90, 'Mentorship': 85, 'Leadership': 70 } },
-  { title: 'Product Manager', dept: 'Product', level: 3, icon: '📱', yrs: '3–6 yrs', desc: 'Owns product strategy, roadmap, and works closely with engineering.', skills: { 'Product Strategy': 80, 'Agile': 90, 'User Research': 75, 'Data Analysis': 60, 'Communication': 90 } },
-  { title: 'Data Scientist', dept: 'Data', level: 2, icon: '📊', yrs: '2–5 yrs', desc: 'Analyzes complex datasets to drive business insights and decisions.', skills: { 'Python': 80, 'SQL': 90, 'Machine Learning': 60, 'Data Visualization': 85, 'Statistics': 80 } },
-  { title: 'UX Designer', dept: 'Design', level: 2, icon: '🎨', yrs: '2–5 yrs', desc: 'Designs intuitive, accessible, and beautiful user experiences.', skills: { 'Figma': 90, 'Prototyping': 85, 'User Research': 70, 'HTML/CSS': 50 } },
+  // Information Technology track
+  { title: 'Technology Analyst', dept: 'Information Technology', level: 1, icon: '💻', yrs: '0–3 yrs', desc: 'Entry-level technology professional supporting DTCC\'s clearing and settlement platforms. Assists with development, testing, and production support of core financial systems.', skills: { 'Java': 50, 'SQL': 45, 'Python': 35, 'Linux': 40, 'Agile/Scrum': 50, 'Git': 55, 'Financial Markets': 30 } },
+  { title: 'Senior Technology Analyst', dept: 'Information Technology', level: 2, icon: '⚙️', yrs: '3–5 yrs', desc: 'Develops and maintains critical clearing and settlement applications. Participates in system design reviews and ensures platform reliability for DTC, NSCC, and FICC systems.', skills: { 'Java': 70, 'SQL': 65, 'Python': 55, 'Cloud (AWS/Azure)': 50, 'Linux': 60, 'Agile/Scrum': 65, 'Git': 75, 'System Design': 40, 'Financial Markets': 50, 'CI/CD': 55 } },
+  { title: 'Technology Manager', dept: 'Information Technology', level: 3, icon: '🚀', yrs: '5–8 yrs', desc: 'Leads technology teams delivering high-availability solutions for trade processing and risk management platforms. Drives cloud migration and modernization initiatives across DTCC infrastructure.', skills: { 'Java': 85, 'SQL': 75, 'Python': 70, 'Cloud (AWS/Azure)': 75, 'System Design': 75, 'Agile/Scrum': 80, 'CI/CD': 70, 'Team Leadership': 65, 'Financial Markets': 65, 'Cybersecurity': 50, 'Stakeholder Management': 60 } },
+  { title: 'Associate Director, Technology', dept: 'Information Technology', level: 4, icon: '👑', yrs: '8–12 yrs', desc: 'Oversees multiple technology teams and strategic initiatives. Responsible for architecture decisions, vendor management, and aligning technology strategy with DTCC\'s business objectives across clearing and settlement services.', skills: { 'System Design': 90, 'Cloud (AWS/Azure)': 85, 'Team Leadership': 85, 'Stakeholder Management': 80, 'Financial Markets': 75, 'Cybersecurity': 65, 'Agile/Scrum': 85, 'Budget Management': 60, 'Vendor Management': 70, 'Regulatory Knowledge': 65 } },
+
+  // Risk Management track
+  { title: 'Risk Analyst', dept: 'Risk Management', level: 1, icon: '🛡️', yrs: '0–3 yrs', desc: 'Supports risk assessment and monitoring for DTCC\'s central counterparty clearing operations. Assists with margin calculations, stress testing, and risk reporting for NSCC and FICC.', skills: { 'Risk Modeling': 45, 'SQL': 50, 'Excel/VBA': 60, 'Statistics': 55, 'Financial Markets': 45, 'Regulatory Knowledge': 35, 'Data Analysis': 50 } },
+  { title: 'Senior Risk Analyst', dept: 'Risk Management', level: 2, icon: '📊', yrs: '3–6 yrs', desc: 'Conducts quantitative risk analysis for clearing fund adequacy and member risk profiles. Develops and validates risk models for margin methodology and counterparty credit risk.', skills: { 'Risk Modeling': 70, 'SQL': 65, 'Python': 55, 'Statistics': 75, 'Financial Markets': 65, 'Regulatory Knowledge': 55, 'Data Analysis': 70, 'Stress Testing': 65, 'Communication': 60 } },
+  { title: 'Risk Manager', dept: 'Risk Management', level: 3, icon: '🎯', yrs: '6–10 yrs', desc: 'Manages risk frameworks for DTCC\'s central counterparty clearing services. Leads model validation, regulatory reporting, and works with SEC/CFTC on compliance matters.', skills: { 'Risk Modeling': 85, 'Python': 70, 'Statistics': 80, 'Financial Markets': 80, 'Regulatory Knowledge': 80, 'Stress Testing': 80, 'Team Leadership': 65, 'Stakeholder Management': 70, 'Communication': 75, 'Model Validation': 75 } },
+
+  // Global Operations track
+  { title: 'Operations Associate', dept: 'Global Operations', level: 1, icon: '📋', yrs: '0–3 yrs', desc: 'Supports daily clearing, settlement, and asset servicing operations at DTC and NSCC. Monitors trade flows, resolves exceptions, and ensures SLA compliance for post-trade processing.', skills: { 'Trade Processing': 50, 'Settlement Operations': 45, 'Excel/VBA': 55, 'Communication': 50, 'Financial Markets': 40, 'Problem Solving': 50, 'Attention to Detail': 60 } },
+  { title: 'Operations Manager', dept: 'Global Operations', level: 2, icon: '⚡', yrs: '3–6 yrs', desc: 'Manages clearing and settlement workflows across equities, fixed income, and derivatives. Ensures operational resilience, drives process improvements, and manages client relationships.', skills: { 'Trade Processing': 75, 'Settlement Operations': 70, 'Corporate Actions': 60, 'Client Relations': 65, 'Financial Markets': 60, 'Problem Solving': 70, 'Team Leadership': 55, 'Process Improvement': 65, 'Regulatory Knowledge': 50 } },
+  { title: 'Associate Director, Operations', dept: 'Global Operations', level: 3, icon: '🏛️', yrs: '6–10 yrs', desc: 'Leads operational teams across DTCC\'s clearing and settlement subsidiaries. Drives automation and operational excellence initiatives, manages regulatory examinations, and ensures business continuity.', skills: { 'Settlement Operations': 85, 'Corporate Actions': 75, 'Client Relations': 80, 'Financial Markets': 80, 'Team Leadership': 80, 'Process Improvement': 80, 'Regulatory Knowledge': 75, 'Stakeholder Management': 75, 'Budget Management': 60, 'Risk Awareness': 70 } },
+
+  // Product Management track
+  { title: 'Product Analyst', dept: 'Product Management', level: 1, icon: '📱', yrs: '0–3 yrs', desc: 'Supports product development for DTCC\'s clearing, settlement, and data services. Gathers requirements, analyzes market needs, and assists in defining product roadmaps for financial infrastructure solutions.', skills: { 'Requirements Gathering': 55, 'Data Analysis': 50, 'Financial Markets': 40, 'Agile/Scrum': 50, 'Communication': 55, 'SQL': 40, 'User Research': 45 } },
+  { title: 'Product Manager', dept: 'Product Management', level: 2, icon: '🗺️', yrs: '3–6 yrs', desc: 'Owns product strategy for DTCC services such as trade reporting, matching, or data solutions. Works with technology teams and clients to deliver products that meet evolving market and regulatory requirements.', skills: { 'Product Strategy': 70, 'Requirements Gathering': 70, 'Financial Markets': 65, 'Agile/Scrum': 75, 'Communication': 75, 'Data Analysis': 60, 'Stakeholder Management': 65, 'Regulatory Knowledge': 55, 'User Research': 60 } },
+  { title: 'Director, Product Management', dept: 'Product Management', level: 3, icon: '🌐', yrs: '8+ yrs', desc: 'Leads product vision and strategy across multiple DTCC service lines. Defines multi-year roadmaps, manages P&L, and represents DTCC in industry forums with broker-dealers, custodians, and regulators.', skills: { 'Product Strategy': 90, 'Financial Markets': 85, 'Stakeholder Management': 85, 'Communication': 90, 'Regulatory Knowledge': 75, 'Team Leadership': 80, 'Budget Management': 70, 'Data Analysis': 65, 'Industry Networking': 80, 'Strategic Planning': 85 } },
 ];
 
 const SEED_USER_SKILLS: { userId: number; skills: Record<string, number> }[] = [
-  { userId: 1, skills: { 'JavaScript': 70, 'React': 65, 'Node.js': 55, 'Git': 80, 'System Design': 20, 'Testing': 50 } },
-  { userId: 2, skills: { 'JavaScript': 40, 'React': 30, 'Node.js': 20, 'Git': 50 } },
-  { userId: 3, skills: { 'JavaScript': 90, 'React': 80, 'Node.js': 75, 'Git': 90, 'System Design': 65, 'Testing': 80, 'Mentorship': 50 } },
-  { userId: 4, skills: { 'Product Strategy': 70, 'Agile': 85, 'User Research': 60, 'Data Analysis': 45, 'Communication': 80 } },
+  // Alex Johnson - Senior Technology Analyst aiming for Technology Manager
+  { userId: 1, skills: { 'Java': 70, 'SQL': 65, 'Python': 50, 'Cloud (AWS/Azure)': 40, 'Linux': 60, 'Agile/Scrum': 65, 'Git': 75, 'System Design': 35, 'Financial Markets': 45, 'CI/CD': 50 } },
+  // Maria Chen - Senior Risk Analyst building toward Risk Manager
+  { userId: 2, skills: { 'Risk Modeling': 65, 'SQL': 60, 'Python': 50, 'Statistics': 70, 'Financial Markets': 60, 'Regulatory Knowledge': 45, 'Data Analysis': 65, 'Stress Testing': 55, 'Communication': 55 } },
+  // David Park - Risk Manager, experienced
+  { userId: 3, skills: { 'Risk Modeling': 80, 'Python': 65, 'Statistics': 75, 'Financial Markets': 75, 'Regulatory Knowledge': 70, 'Stress Testing': 75, 'Team Leadership': 55, 'Stakeholder Management': 60, 'Communication': 70, 'Model Validation': 65 } },
+  // Sarah Williams - Operations Manager aiming for Associate Director
+  { userId: 4, skills: { 'Trade Processing': 70, 'Settlement Operations': 65, 'Corporate Actions': 50, 'Client Relations': 60, 'Financial Markets': 55, 'Problem Solving': 65, 'Team Leadership': 45, 'Process Improvement': 55, 'Regulatory Knowledge': 40 } },
 ];
 
 const SEED_ACTIVITIES_BY_USER: { userId: number; activities: { name: string; type: string; skill: string; done: boolean }[] }[] = [
   { userId: 1, activities: [
-    { name: 'Advanced React Patterns', type: 'course', skill: 'React', done: true },
-    { name: 'System Design Interview Prep', type: 'course', skill: 'System Design', done: false },
-    { name: 'AWS Cloud Practitioner', type: 'cert', skill: 'Infrastructure', done: false },
-    { name: 'Lead feature epic XYZ', type: 'project', skill: 'Leadership', done: false },
+    { name: 'AWS Solutions Architect Associate', type: 'cert', skill: 'Cloud (AWS/Azure)', done: false },
+    { name: 'Microservices Architecture Patterns', type: 'course', skill: 'System Design', done: true },
+    { name: 'DTCC Cloud Migration Initiative', type: 'project', skill: 'Cloud (AWS/Azure)', done: false },
+    { name: 'Securities Industry Essentials (SIE)', type: 'cert', skill: 'Financial Markets', done: true },
+    { name: 'CI/CD Pipeline Optimization for NSCC', type: 'project', skill: 'CI/CD', done: false },
   ]},
   { userId: 2, activities: [
-    { name: 'JavaScript Fundamentals Bootcamp', type: 'course', skill: 'JavaScript', done: true },
-    { name: 'React Getting Started', type: 'course', skill: 'React', done: true },
-    { name: 'Git & GitHub Mastery', type: 'course', skill: 'Git', done: false },
+    { name: 'FRM Part I – Financial Risk Manager', type: 'cert', skill: 'Risk Modeling', done: false },
+    { name: 'Python for Quantitative Finance', type: 'course', skill: 'Python', done: true },
+    { name: 'SEC Rule 17Ad-22 Compliance Review', type: 'project', skill: 'Regulatory Knowledge', done: false },
+    { name: 'Advanced Stress Testing Methodologies', type: 'course', skill: 'Stress Testing', done: false },
+    { name: 'Presentation Skills for Risk Committees', type: 'course', skill: 'Communication', done: true },
   ]},
   { userId: 3, activities: [
-    { name: 'Distributed Systems Design', type: 'course', skill: 'System Design', done: true },
-    { name: 'Mentorship Training Workshop', type: 'course', skill: 'Mentorship', done: true },
-    { name: 'Lead migration to microservices', type: 'project', skill: 'System Design', done: false },
-    { name: 'AWS Solutions Architect', type: 'cert', skill: 'Infrastructure', done: false },
-    { name: 'Engineering Leadership Program', type: 'mentor', skill: 'Leadership', done: false },
+    { name: 'DTCC Leadership Development Program', type: 'mentor', skill: 'Team Leadership', done: false },
+    { name: 'CFA Level III', type: 'cert', skill: 'Financial Markets', done: false },
+    { name: 'Model Risk Management Framework', type: 'project', skill: 'Model Validation', done: true },
+    { name: 'Executive Communication Workshop', type: 'course', skill: 'Stakeholder Management', done: true },
+    { name: 'CCAR/DFAST Stress Testing Lead', type: 'project', skill: 'Stress Testing', done: true },
   ]},
   { userId: 4, activities: [
-    { name: 'Product Analytics with Amplitude', type: 'course', skill: 'Data Analysis', done: true },
-    { name: 'User Research Methods', type: 'course', skill: 'User Research', done: false },
-    { name: 'Certified Scrum Product Owner', type: 'cert', skill: 'Agile', done: false },
+    { name: 'DTCC Emerging Leaders Program', type: 'mentor', skill: 'Team Leadership', done: false },
+    { name: 'Corporate Actions Processing Deep Dive', type: 'course', skill: 'Corporate Actions', done: true },
+    { name: 'Lean Six Sigma Green Belt', type: 'cert', skill: 'Process Improvement', done: false },
+    { name: 'Client Onboarding Automation Project', type: 'project', skill: 'Process Improvement', done: false },
+    { name: 'Securities Regulations Overview', type: 'course', skill: 'Regulatory Knowledge', done: false },
+    { name: 'Stakeholder Engagement Training', type: 'course', skill: 'Client Relations', done: true },
   ]},
 ];
 

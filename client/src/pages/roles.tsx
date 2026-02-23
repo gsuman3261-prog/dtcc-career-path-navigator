@@ -116,6 +116,9 @@ export default function Roles() {
               <div>
                 <h3 className="font-display font-bold text-lg leading-tight">{role.title}</h3>
                 <div className="text-xs text-muted-foreground">{role.dept}</div>
+                {role.reqNumber && (
+                  <div className="text-[10px] text-muted-foreground/70 font-mono mt-0.5" data-testid={`text-req-${role.id}`}>Req #{role.reqNumber}</div>
+                )}
               </div>
               <div className="text-2xl">{role.icon}</div>
             </div>
@@ -162,6 +165,9 @@ export default function Roles() {
                 <span>🏢 {selectedRoleData.dept}</span>
                 <span>📈 Level {selectedRoleData.level}</span>
                 <span>⏱️ {selectedRoleData.yrs}</span>
+                {selectedRoleData.reqNumber && (
+                  <span className="font-mono text-xs" data-testid="detail-req-number">Req #{selectedRoleData.reqNumber}</span>
+                )}
               </div>
             </div>
           </div>

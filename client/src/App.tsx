@@ -4,15 +4,25 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
+import { Layout } from "@/components/layout";
+
+// Pages
+import Roles from "@/pages/roles";
+import GapAnalysis from "@/pages/gap-analysis";
+import CareerPath from "@/pages/career-path";
+import Progress from "@/pages/progress";
 
 function Router() {
   return (
-    <Switch>
-      {/* Add pages below */}
-      {/* <Route path="/" component={Home}/> */}
-      {/* Fallback to 404 */}
-      <Route component={NotFound} />
-    </Switch>
+    <Layout>
+      <Switch>
+        <Route path="/" component={Roles}/>
+        <Route path="/gap-analysis" component={GapAnalysis}/>
+        <Route path="/career-path" component={CareerPath}/>
+        <Route path="/progress" component={Progress}/>
+        <Route component={NotFound} />
+      </Switch>
+    </Layout>
   );
 }
 

@@ -1,0 +1,174 @@
+import { useState, useMemo } from "react";
+import { ROLES, Role } from "@/lib/data";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { ArrowRight, Sparkles, TrendingUp, Clock } from "lucide-react";
+
+export default function CareerPath() {
+  const [fromId, setFromId] = useState<string>("1");
+  const [toId, setToId] = useState<string>("4");
+
+  const fromRole = useMemo(() => ROLES.find(r => r.id === parseInt(fromId)), [fromId]);
+  const toRole = useMemo(() => ROLES.find(r => r.id === parseInt(toId)), [toId]);
+
+  const path = useMemo(() => {
+    if (!fromRole || !toRole || fromRole.id === toRole.id) return [];
+    if (fromRole.dept === toRole.dept) {
+      const intermediaries = ROLES.filter(r => 
+        r.dept === fromRole.dept && r.level > fromRole.level && r.level < toRole.level
+      ).sort((a,b) => a.level - b.level);
+      return [fromRole, ...intermediaries, toRole];
+    }
+    return [fromRole, toRole];
+  }, [fromRole, toRole]);
+
+  const insights = useMemo(() => {
+    if (!fromRole || !toRole || path.length === 0) return null;
+    const toSkills = Object.entries(toRole.skills);
+    
+    const newSkills = toSkills.filter(([s]) => !fromRole.skills[s]).map(([s]) => s);
+    const upgradeSkills = toSkills.filter(([s, v]) => fromRole.skills[s] && fromRole.skills[s] < v).map(([s]) => s);
+    
+    const est = path.length <= 2 ? '1–2 years' : path.length === 3 ? '2–4 years' : '4–6 years';
+    
+    return { newSkills, upgradeSkills, est };
+  }, [fromRole, toRole, path]);
+
+  return (
+    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <h1 className="font-display text-3xl font-bold mb-2">Career Path Visualization</h1>
+      <p className="text-muted-foreground mb-8">
+        Explore possible career trajectories from where you are to where you want to be.
+      </p>
+
+      <div className="bg-white border rounded-xl p-6 mb-8 flex flex-col md:flex-row gap-6 shadow-sm">
+        <div className="flex-1 space-y-2">
+          <Label>Starting Role</Label>
+          <Select value={fromId} onValueChange={setFromId}>
+            <SelectTrigger className="bg-white">
+              <SelectValue placeholder="Select start role" />
+            </SelectTrigger>
+            <SelectContent>
+              {ROLES.map((r) => (
+                <SelectItem key={r.id} value={r.id.toString()}>{r.icon} {r.title}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div className="flex items-center justify-center md:pt-6 text-muted-foreground hidden md:flex">
+          <ArrowRight className="w-5 h-5" />
+        </div>
+        
+        <div className="flex-1 space-y-2">
+          <Label>Destination Role</Label>
+          <Select value={toId} onValueChange={setToId}>
+            <SelectTrigger className="bg-white">
+              <SelectValue placeholder="Select target role" />
+            </SelectTrigger>
+            <SelectContent>
+              {ROLES.map((r) => (
+                <SelectItem key={r.id} value={r.id.toString()}>{r.icon} {r.title}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {path.length === 0 ? (
+        <div className="text-center p-12 bg-secondary/50 border border-dashed rounded-xl text-muted-foreground">
+          <MapIcon className="w-12 h-12 mx-auto mb-3 opacity-20" />
+          Select a start and destination role to see your path
+        </div>
+      ) : (
+        <>
+          <div className="bg-secondary/40 border rounded-xl p-8 mb-8 overflow-x-auto">
+            <div className="flex items-center min-w-max">
+              {path.map((node, i) => (
+                <div key={node.id} className="flex items-center">
+                  <div className="flex flex-col items-center">
+                    <div className={`w-36 bg-white border-2 rounded-xl p-4 text-center transition-all ${
+                      i === 0 ? "border-accent shadow-lg shadow-accent/10" : 
+                      i === path.length - 1 ? "border-primary shadow-lg shadow-primary/10" : 
+                      "border-warning/80 opacity-90"
+                    }`}>
+                      <div className="text-3xl mb-2">{node.icon}</div>
+                      <div className="font-display font-bold text-sm leading-tight">{node.title}</div>
+                      <div className="text-xs text-muted-foreground mt-1">{node.yrs}</div>
+                      
+                      {i === 0 && <div className="text-[10px] font-bold text-accent mt-3 tracking-wider uppercase">You are here</div>}
+                      {i === path.length - 1 && <div className="text-[10px] font-bold text-primary mt-3 tracking-wider uppercase">Goal</div>}
+                    </div>
+                  </div>
+                  
+                  {i < path.length - 1 && (
+                    <div className="flex flex-col items-center px-4">
+                      <div className="w-16 h-0.5 bg-gradient-to-r from-border to-primary relative">
+                        <ArrowRight className="absolute -right-2 -top-[9px] w-5 h-5 text-primary" />
+                      </div>
+                      <div className="text-[10px] text-muted-foreground font-medium mt-2">
+                        ~1 yr{i > 0 ? 's' : ''}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {insights && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="bg-white border rounded-xl p-6 shadow-sm">
+                <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-primary" /> Estimated Timeline
+                </h3>
+                <div className="font-display text-3xl font-extrabold text-primary">{insights.est}</div>
+                <p className="text-sm text-muted-foreground mt-2">Based on typical progression for this career path</p>
+              </div>
+
+              <div className="bg-white border rounded-xl p-6 shadow-sm">
+                <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-primary" /> New Skills to Build
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {insights.newSkills.length ? insights.newSkills.map(s => (
+                    <span key={s} className="px-2.5 py-1 bg-destructive/5 text-destructive border border-destructive/20 rounded-md text-xs font-bold">
+                      {s}
+                    </span>
+                  )) : (
+                    <p className="text-sm text-muted-foreground">No completely new skills needed!</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="bg-white border rounded-xl p-6 shadow-sm">
+                <h3 className="font-display font-bold text-base mb-4 flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-primary" /> Skills to Upgrade
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {insights.upgradeSkills.length ? insights.upgradeSkills.map(s => (
+                    <span key={s} className="px-2.5 py-1 bg-warning/10 text-warning border border-warning/20 rounded-md text-xs font-bold">
+                      {s}
+                    </span>
+                  )) : (
+                    <p className="text-sm text-muted-foreground">All shared skills are already sufficient!</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function MapIcon(props: any) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+      <line x1="9" x2="9" y1="3" y2="18" />
+      <line x1="15" x2="15" y1="6" y2="21" />
+    </svg>
+  );
+}

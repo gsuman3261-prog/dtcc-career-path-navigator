@@ -1,0 +1,141 @@
+import { useState } from "react";
+import { ROLES } from "@/lib/data";
+import { Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+
+export default function Roles() {
+  const [search, setSearch] = useState("");
+  const [filterDept, setFilterDept] = useState("all");
+  const [selectedRole, setSelectedRole] = useState<number | null>(null);
+
+  const depts = ["all", ...Array.from(new Set(ROLES.map((r) => r.dept)))];
+
+  const filteredRoles = ROLES.filter((r) => {
+    const matchesSearch =
+      r.title.toLowerCase().includes(search.toLowerCase()) ||
+      r.dept.toLowerCase().includes(search.toLowerCase());
+    const matchesDept = filterDept === "all" || r.dept === filterDept;
+    return matchesSearch && matchesDept;
+  });
+
+  const selectedRoleData = ROLES.find((r) => r.id === selectedRole);
+
+  const getLevelColor = (level: number) => {
+    switch (level) {
+      case 1: return "bg-accent/10 text-accent";
+      case 2: return "bg-primary/10 text-primary";
+      case 3: return "bg-warning/10 text-warning";
+      case 4: return "bg-destructive/10 text-destructive";
+      default: return "bg-muted text-muted-foreground";
+    }
+  };
+
+  return (
+    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <h1 className="font-display text-3xl font-bold mb-2">Role Library</h1>
+      <p className="text-muted-foreground mb-8">
+        Browse all roles across the organization. Click a role to see required skills.
+      </p>
+
+      <div className="relative mb-6">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Input
+          placeholder="Search roles, departments, skills..."
+          className="pl-10 h-11 bg-white"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          data-testid="input-search-roles"
+        />
+      </div>
+
+      <div className="flex flex-wrap gap-2 mb-8" data-testid="dept-filters">
+        {depts.map((dept) => (
+          <Button
+            key={dept}
+            variant={filterDept === dept ? "default" : "outline"}
+            className="rounded-full capitalize"
+            onClick={() => setFilterDept(dept)}
+            data-testid={`btn-filter-${dept}`}
+          >
+            {dept}
+          </Button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+        {filteredRoles.map((role) => (
+          <div
+            key={role.id}
+            onClick={() => setSelectedRole(role.id)}
+            data-testid={`card-role-${role.id}`}
+            className={`bg-secondary border rounded-xl p-5 cursor-pointer transition-all relative overflow-hidden group hover:-translate-y-1 hover:shadow-lg hover:border-primary ${
+              selectedRole === role.id ? "border-primary ring-1 ring-primary" : "border-border"
+            }`}
+          >
+            <div className="absolute top-0 left-0 w-1 h-full bg-primary opacity-0 transition-opacity group-hover:opacity-100" />
+            <div className="flex items-start justify-between mb-3">
+              <div>
+                <h3 className="font-display font-bold text-lg leading-tight">{role.title}</h3>
+                <div className="text-xs text-muted-foreground">{role.dept}</div>
+              </div>
+              <div className="text-2xl">{role.icon}</div>
+            </div>
+            
+            <div className="mb-4">
+              <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${getLevelColor(role.level)}`}>
+                Level {role.level}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 mt-3">
+              {Object.keys(role.skills).slice(0, 3).map((skill) => (
+                <span key={skill} className="px-2 py-0.5 bg-black/5 border border-border rounded-full text-[11px] text-muted-foreground">
+                  {skill}
+                </span>
+              ))}
+              {Object.keys(role.skills).length > 3 && (
+                <span className="px-2 py-0.5 bg-black/5 border border-border rounded-full text-[11px] text-muted-foreground">
+                  +{Object.keys(role.skills).length - 3} more
+                </span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {selectedRoleData && (
+        <div className="bg-white border border-border rounded-xl p-6 shadow-sm animate-in zoom-in-95 duration-300 mt-8" data-testid="role-detail">
+          <div className="flex items-center gap-4 mb-6">
+            <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-3xl">
+              {selectedRoleData.icon}
+            </div>
+            <div>
+              <h2 className="font-display text-2xl font-bold">{selectedRoleData.title}</h2>
+              <div className="text-sm text-muted-foreground flex gap-4 mt-1">
+                <span>🏢 {selectedRoleData.dept}</span>
+                <span>📈 Level {selectedRoleData.level}</span>
+                <span>⏱️ {selectedRoleData.yrs}</span>
+              </div>
+            </div>
+          </div>
+
+          <p className="text-sm mb-6">{selectedRoleData.desc}</p>
+
+          <h4 className="font-display font-bold mb-4 border-b pb-2">Required Skills Profile</h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">
+            {Object.entries(selectedRoleData.skills).map(([skill, req]) => (
+              <div key={skill} className="flex items-center gap-4">
+                <div className="w-32 text-sm font-medium truncate">{skill}</div>
+                <div className="flex-1 h-2 bg-border rounded-full overflow-hidden relative">
+                  <div className="absolute top-0 left-0 h-full bg-primary/20 border-r-2 border-primary" style={{ width: `${req}%` }} />
+                </div>
+                <div className="text-xs text-muted-foreground w-8 text-right">{req}%</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

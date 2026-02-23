@@ -18,6 +18,7 @@ export type User = typeof users.$inferSelect;
 export const roles = pgTable("roles", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
+  corporateTitle: text("corporate_title").notNull().default(""),
   dept: text("dept").notNull(),
   level: integer("level").notNull(),
   icon: text("icon").notNull(),

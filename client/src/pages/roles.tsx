@@ -92,7 +92,12 @@ export default function Roles() {
               <div className="text-2xl">{role.icon}</div>
             </div>
             
-            <div className="mb-4">
+            <div className="flex flex-wrap gap-2 mb-4">
+              {role.corporateTitle && (
+                <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary/10 text-primary" data-testid={`badge-corporate-title-${role.id}`}>
+                  {role.corporateTitle}
+                </span>
+              )}
               <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${getLevelColor(role.level)}`}>
                 Level {role.level}
               </span>
@@ -122,7 +127,10 @@ export default function Roles() {
             </div>
             <div>
               <h2 className="font-display text-2xl font-bold">{selectedRoleData.title}</h2>
-              <div className="text-sm text-muted-foreground flex gap-4 mt-1">
+              {selectedRoleData.corporateTitle && (
+                <div className="text-sm font-semibold text-primary mt-0.5" data-testid="detail-corporate-title">{selectedRoleData.corporateTitle}</div>
+              )}
+              <div className="text-sm text-muted-foreground flex flex-wrap gap-4 mt-1">
                 <span>🏢 {selectedRoleData.dept}</span>
                 <span>📈 Level {selectedRoleData.level}</span>
                 <span>⏱️ {selectedRoleData.yrs}</span>
@@ -130,7 +138,19 @@ export default function Roles() {
             </div>
           </div>
 
-          <p className="text-sm mb-6">{selectedRoleData.desc}</p>
+          <div className="text-sm mb-6 space-y-2" data-testid="role-description">
+            {selectedRoleData.desc.split('\n').map((line: string, i: number) => {
+              const trimmed = line.trim();
+              if (!trimmed) return null;
+              if (trimmed.startsWith('•')) {
+                return <div key={i} className="pl-4 text-muted-foreground">{trimmed}</div>;
+              }
+              if (trimmed.endsWith(':')) {
+                return <div key={i} className="font-semibold mt-3">{trimmed}</div>;
+              }
+              return <p key={i}>{trimmed}</p>;
+            })}
+          </div>
 
           <h4 className="font-display font-bold mb-4 border-b pb-2">Required Skills Profile</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">

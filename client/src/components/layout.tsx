@@ -1,4 +1,5 @@
 import { Link, useLocation } from "wouter";
+import dtccLogo from "@assets/dtcc_logo_1771887226692.png";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { FolderGit2, ChartBar, Map, CheckCircle2, ChevronDown, UserCircle, Milestone, Users } from "lucide-react";
 import { useUser } from "@/lib/user-context";
@@ -37,9 +38,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 flex items-center justify-between px-6 md:px-10 py-4 bg-white/80 backdrop-blur-md border-b border-border shadow-sm">
         <div className="flex items-center gap-3 shrink-0">
-          <div className="flex items-center justify-center px-3 py-2 rounded-lg bg-[#00607a] shadow-md">
-            <span className="text-white font-display font-extrabold text-base tracking-widest">DTCC</span>
-          </div>
+          <img src={dtccLogo} alt="DTCC" className="h-8" />
           <div className="hidden sm:block">
             <div className="font-display font-bold text-base tracking-tight leading-tight">Career Path Navigator</div>
             <div className="text-[11px] text-muted-foreground font-medium tracking-wide leading-tight">Depository Trust & Clearing Corporation</div>

@@ -36,13 +36,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 flex items-center justify-between px-6 md:px-10 py-4 bg-white/80 backdrop-blur-md border-b border-border shadow-sm">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center justify-center w-14 h-14 rounded-xl bg-[#00607a] shadow-lg">
-            <span className="text-white font-display font-extrabold text-xl tracking-wider">DTCC</span>
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center justify-center px-3 py-2 rounded-lg bg-[#00607a] shadow-md">
+            <span className="text-white font-display font-extrabold text-base tracking-widest">DTCC</span>
           </div>
-          <div>
-            <div className="font-display font-extrabold text-xl tracking-tight leading-tight">Career Path Navigator</div>
-            <div className="text-xs text-muted-foreground font-medium tracking-widest uppercase leading-tight">Depository Trust & Clearing Corporation</div>
+          <div className="hidden sm:block">
+            <div className="font-display font-bold text-base tracking-tight leading-tight">Career Path Navigator</div>
+            <div className="text-[11px] text-muted-foreground font-medium tracking-wide leading-tight">Depository Trust & Clearing Corporation</div>
           </div>
         </div>
         <DropdownMenu>

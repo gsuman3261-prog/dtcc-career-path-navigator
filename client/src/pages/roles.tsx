@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ROLES } from "@/lib/data";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -9,9 +10,14 @@ export default function Roles() {
   const [filterDept, setFilterDept] = useState("all");
   const [selectedRole, setSelectedRole] = useState<number | null>(null);
 
-  const depts = ["all", ...Array.from(new Set(ROLES.map((r) => r.dept)))];
+  const { data: roles = [], isLoading } = useQuery({
+    queryKey: ["/api/roles"],
+    queryFn: api.roles.list,
+  });
 
-  const filteredRoles = ROLES.filter((r) => {
+  const depts = ["all", ...Array.from(new Set(roles.map((r: any) => r.dept)))];
+
+  const filteredRoles = roles.filter((r: any) => {
     const matchesSearch =
       r.title.toLowerCase().includes(search.toLowerCase()) ||
       r.dept.toLowerCase().includes(search.toLowerCase());
@@ -19,7 +25,7 @@ export default function Roles() {
     return matchesSearch && matchesDept;
   });
 
-  const selectedRoleData = ROLES.find((r) => r.id === selectedRole);
+  const selectedRoleData = roles.find((r: any) => r.id === selectedRole);
 
   const getLevelColor = (level: number) => {
     switch (level) {
@@ -30,6 +36,10 @@ export default function Roles() {
       default: return "bg-muted text-muted-foreground";
     }
   };
+
+  if (isLoading) {
+    return <div className="text-center text-muted-foreground py-20">Loading roles...</div>;
+  }
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -50,7 +60,7 @@ export default function Roles() {
       </div>
 
       <div className="flex flex-wrap gap-2 mb-8" data-testid="dept-filters">
-        {depts.map((dept) => (
+        {depts.map((dept: string) => (
           <Button
             key={dept}
             variant={filterDept === dept ? "default" : "outline"}
@@ -64,7 +74,7 @@ export default function Roles() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
-        {filteredRoles.map((role) => (
+        {filteredRoles.map((role: any) => (
           <div
             key={role.id}
             onClick={() => setSelectedRole(role.id)}
@@ -89,7 +99,7 @@ export default function Roles() {
             </div>
 
             <div className="flex flex-wrap gap-1.5 mt-3">
-              {Object.keys(role.skills).slice(0, 3).map((skill) => (
+              {Object.keys(role.skills).slice(0, 3).map((skill: string) => (
                 <span key={skill} className="px-2 py-0.5 bg-black/5 border border-border rounded-full text-[11px] text-muted-foreground">
                   {skill}
                 </span>
@@ -124,7 +134,7 @@ export default function Roles() {
 
           <h4 className="font-display font-bold mb-4 border-b pb-2">Required Skills Profile</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">
-            {Object.entries(selectedRoleData.skills).map(([skill, req]) => (
+            {Object.entries(selectedRoleData.skills).map(([skill, req]: [string, any]) => (
               <div key={skill} className="flex items-center gap-4">
                 <div className="w-32 text-sm font-medium truncate">{skill}</div>
                 <div className="flex-1 h-2 bg-border rounded-full overflow-hidden relative">

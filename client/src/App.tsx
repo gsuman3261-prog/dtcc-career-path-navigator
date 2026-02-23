@@ -13,6 +13,7 @@ import CareerPath from "@/pages/career-path";
 import Progress from "@/pages/progress";
 import Profile from "@/pages/profile";
 import Roadmap from "@/pages/roadmap";
+import TeamDashboard from "@/pages/team";
 
 function Router() {
   return (
@@ -24,6 +25,7 @@ function Router() {
         <Route path="/roadmap" component={Roadmap}/>
         <Route path="/progress" component={Progress}/>
         <Route path="/profile" component={Profile}/>
+        <Route path="/team" component={TeamDashboard}/>
         <Route component={NotFound} />
       </Switch>
     </Layout>

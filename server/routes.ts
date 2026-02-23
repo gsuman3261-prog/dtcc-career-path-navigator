@@ -92,5 +92,25 @@ export async function registerRoutes(
     res.json(courses);
   });
 
+  app.get("/api/users/:userId/is-manager", async (req, res) => {
+    const isManager = await storage.isManager(parseInt(req.params.userId));
+    res.json({ isManager });
+  });
+
+  app.get("/api/users/:userId/team", async (req, res) => {
+    const userId = parseInt(req.params.userId);
+    const teamMembers = await storage.getTeamMembers(userId);
+    const teamData = await Promise.all(teamMembers.map(async (member) => {
+      const skills = await storage.getUserSkills(member.id);
+      const memberActivities = await storage.getActivities(member.id);
+      let role = null;
+      if (member.currentRoleId) {
+        role = await storage.getRole(member.currentRoleId);
+      }
+      return { ...member, skills, activities: memberActivities, role };
+    }));
+    res.json(teamData);
+  });
+
   return httpServer;
 }

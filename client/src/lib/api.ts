@@ -40,6 +40,10 @@ export const api = {
     list: () => fetchJSON<any[]>("/courses"),
     bySkill: (skill: string) => fetchJSON<any[]>(`/courses/by-skill/${encodeURIComponent(skill)}`),
   },
+  team: {
+    isManager: (userId: number) => fetchJSON<{ isManager: boolean }>(`/users/${userId}/is-manager`),
+    getMembers: (userId: number) => fetchJSON<any[]>(`/users/${userId}/team`),
+  },
   activities: {
     list: (userId: number) => fetchJSON<any[]>(`/users/${userId}/activities`),
     create: (userId: number, data: { name: string; type: string; skill: string; done?: boolean }) =>

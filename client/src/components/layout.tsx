@@ -1,7 +1,9 @@
 import { Link, useLocation } from "wouter";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { FolderGit2, ChartBar, Map, CheckCircle2, ChevronDown, UserCircle, Milestone } from "lucide-react";
+import { FolderGit2, ChartBar, Map, CheckCircle2, ChevronDown, UserCircle, Milestone, Users } from "lucide-react";
 import { useUser } from "@/lib/user-context";
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +15,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const { currentUser, users, setCurrentUserId } = useUser();
 
+  const { data: managerData } = useQuery({
+    queryKey: ["/api/is-manager", currentUser?.id],
+    queryFn: () => api.team.isManager(currentUser!.id),
+    enabled: !!currentUser?.id,
+  });
+
+  const isManager = managerData?.isManager || false;
+
   const tabs = [
     { href: "/", label: "Role Library", icon: FolderGit2 },
     { href: "/gap-analysis", label: "Gap Analysis", icon: ChartBar },
@@ -20,6 +30,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { href: "/roadmap", label: "Roadmap", icon: Milestone },
     { href: "/progress", label: "Progress", icon: CheckCircle2 },
     { href: "/profile", label: "My Profile", icon: UserCircle },
+    ...(isManager ? [{ href: "/team", label: "My Team", icon: Users }] : []),
   ];
 
   return (

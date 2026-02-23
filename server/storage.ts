@@ -31,6 +31,9 @@ export interface IStorage {
 
   getCourses(): Promise<Course[]>;
   getCoursesBySkill(skill: string): Promise<Course[]>;
+
+  getTeamMembers(managerId: number): Promise<User[]>;
+  isManager(userId: number): Promise<boolean>;
 }
 
 const pool = new pg.Pool({
@@ -114,20 +117,29 @@ export class DatabaseStorage implements IStorage {
   async getCoursesBySkill(skill: string): Promise<Course[]> {
     return db.select().from(courses).where(eq(courses.skill, skill));
   }
+
+  async getTeamMembers(managerId: number): Promise<User[]> {
+    return db.select().from(users).where(eq(users.managerId, managerId));
+  }
+
+  async isManager(userId: number): Promise<boolean> {
+    const team = await db.select().from(users).where(eq(users.managerId, userId));
+    return team.length > 0;
+  }
 }
 
 export const storage = new DatabaseStorage();
 
 const SEED_USERS: InsertUser[] = [
-  { name: 'Gurvinder Suman', email: 'gurvinder.suman@dtcc.com', avatar: 'GS', currentRoleId: 5 },
-  { name: 'Nicholas LaCombe', email: 'nicholas.lacombe@dtcc.com', avatar: 'NL', currentRoleId: 7 },
-  { name: 'Johnny Garcia', email: 'johnny.garcia@dtcc.com', avatar: 'JG', currentRoleId: 12 },
-  { name: 'Brandon Potyrala', email: 'brandon.potyrala@dtcc.com', avatar: 'BP', currentRoleId: 18 },
-  { name: 'Victor Arimas', email: 'victor.arimas@dtcc.com', avatar: 'VA', currentRoleId: 6 },
-  { name: 'Joel Mateo', email: 'joel.mateo@dtcc.com', avatar: 'JM', currentRoleId: 3 },
-  { name: 'Naven McBay', email: 'naven.mcbay@dtcc.com', avatar: 'NM', currentRoleId: 4 },
-  { name: 'Stephanie Pinos', email: 'stephanie.pinos@dtcc.com', avatar: 'SP', currentRoleId: 13 },
-  { name: 'Balaji Sarathkumar', email: 'balaji.sarathkumar@dtcc.com', avatar: 'BS', currentRoleId: 9 },
+  { name: 'Gurvinder Suman', email: 'gurvinder.suman@dtcc.com', avatar: 'GS', currentRoleId: 5, managerId: null },
+  { name: 'Nicholas LaCombe', email: 'nicholas.lacombe@dtcc.com', avatar: 'NL', currentRoleId: 7, managerId: 1 },
+  { name: 'Johnny Garcia', email: 'johnny.garcia@dtcc.com', avatar: 'JG', currentRoleId: 12, managerId: 1 },
+  { name: 'Brandon Potyrala', email: 'brandon.potyrala@dtcc.com', avatar: 'BP', currentRoleId: 18, managerId: null },
+  { name: 'Victor Arimas', email: 'victor.arimas@dtcc.com', avatar: 'VA', currentRoleId: 6, managerId: null },
+  { name: 'Joel Mateo', email: 'joel.mateo@dtcc.com', avatar: 'JM', currentRoleId: 3, managerId: null },
+  { name: 'Naven McBay', email: 'naven.mcbay@dtcc.com', avatar: 'NM', currentRoleId: 4, managerId: null },
+  { name: 'Stephanie Pinos', email: 'stephanie.pinos@dtcc.com', avatar: 'SP', currentRoleId: 13, managerId: null },
+  { name: 'Balaji Sarathkumar', email: 'balaji.sarathkumar@dtcc.com', avatar: 'BS', currentRoleId: 9, managerId: 1 },
 ];
 
 const SEED_ROLES = [

@@ -311,9 +311,11 @@ export async function seedDatabase() {
     const existingRoles = await db.select().from(roles);
     const seedTitles = SEED_ROLES.map(r => r.title);
     const existingTitles = existingRoles.map(r => r.title);
+    const firstRoleId = existingRoles.length > 0 ? Math.min(...existingRoles.map(r => r.id)) : 0;
     const dataOutdated = existingRoles.length === 0 ||
       existingTitles.some(t => !seedTitles.includes(t)) ||
-      seedTitles.some(t => !existingTitles.includes(t));
+      seedTitles.some(t => !existingTitles.includes(t)) ||
+      firstRoleId !== 1;
 
     if (dataOutdated) {
       await db.delete(activities);
@@ -321,6 +323,13 @@ export async function seedDatabase() {
       await db.delete(users);
       await db.delete(courses);
       await db.delete(roles);
+      const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+      await pool.query("ALTER SEQUENCE roles_id_seq RESTART WITH 1");
+      await pool.query("ALTER SEQUENCE users_id_seq RESTART WITH 1");
+      await pool.query("ALTER SEQUENCE user_skills_id_seq RESTART WITH 1");
+      await pool.query("ALTER SEQUENCE activities_id_seq RESTART WITH 1");
+      await pool.query("ALTER SEQUENCE courses_id_seq RESTART WITH 1");
+      await pool.end();
       console.log("Cleared outdated data, re-seeding...");
 
       await db.insert(roles).values(SEED_ROLES);

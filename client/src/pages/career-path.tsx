@@ -194,24 +194,35 @@ export default function CareerPath() {
                       <span className="font-display font-bold text-sm">{skill}</span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {skillCourses.map((course: any) => (
-                        <div key={course.id} className="flex items-start gap-3 p-3 bg-secondary/50 border rounded-lg" data-testid={`course-${course.id}`}>
-                          <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5">
-                            <GraduationCap className="w-4 h-4" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="font-medium text-sm leading-tight">{course.name}</div>
-                            <div className="text-xs text-muted-foreground mt-1 flex flex-wrap gap-x-3 gap-y-1">
-                              <span>{course.provider}</span>
-                              <span>{course.duration}</span>
-                              <span className={`font-semibold ${
-                                course.level === 'Beginner' ? 'text-accent' : 
-                                course.level === 'Intermediate' ? 'text-warning' : 'text-destructive'
-                              }`}>{course.level}</span>
+                      {skillCourses.map((course: any) => {
+                        const Wrapper = course.url ? 'a' : 'div';
+                        const linkProps = course.url ? { href: course.url, target: "_blank", rel: "noopener noreferrer" } : {};
+                        return (
+                          <Wrapper
+                            key={course.id}
+                            {...linkProps}
+                            className={`flex items-start gap-3 p-3 bg-secondary/50 border rounded-lg transition-colors ${
+                              course.url ? "hover:bg-primary/5 hover:border-primary/30 group cursor-pointer" : ""
+                            }`}
+                            data-testid={`course-${course.id}`}
+                          >
+                            <div className={`w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0 mt-0.5 ${course.url ? "group-hover:bg-primary/20" : ""} transition-colors`}>
+                              <GraduationCap className="w-4 h-4" />
                             </div>
-                          </div>
-                        </div>
-                      ))}
+                            <div className="min-w-0">
+                              <div className={`font-medium text-sm leading-tight ${course.url ? "text-primary group-hover:underline" : ""}`}>{course.name}</div>
+                              <div className="text-xs text-muted-foreground mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                                <span>{course.provider}</span>
+                                <span>{course.duration}</span>
+                                <span className={`font-semibold ${
+                                  course.level === 'Beginner' ? 'text-accent' : 
+                                  course.level === 'Intermediate' ? 'text-warning' : 'text-destructive'
+                                }`}>{course.level}</span>
+                              </div>
+                            </div>
+                          </Wrapper>
+                        );
+                      })}
                     </div>
                   </div>
                 ));

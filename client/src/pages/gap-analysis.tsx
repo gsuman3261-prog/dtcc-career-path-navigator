@@ -201,6 +201,42 @@ export default function GapAnalysis() {
           </div>
 
           <div className="bg-white border rounded-xl p-6 shadow-sm">
+            <h3 className="font-display font-bold text-lg mb-6">Skill Gap Breakdown</h3>
+            {!targetRole ? (
+              <div className="text-center p-8 text-muted-foreground border border-dashed rounded-lg bg-secondary/50">
+                <Target className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                Select your current and target roles to see your gaps
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {Object.entries(targetRole.skills).map(([skill, req]: [string, any]) => {
+                  const current = userSkills[skill] || 0;
+                  const met = current >= req;
+                  const close = current >= req * 0.7;
+                  return (
+                    <div key={skill} className="flex items-center gap-3" data-testid={`gap-bar-${skill}`}>
+                      <div className="w-28 text-sm truncate">{skill}</div>
+                      <div className="flex-1 h-2.5 bg-border rounded-full relative overflow-hidden">
+                        <div className="absolute top-0 left-0 h-full bg-accent transition-all duration-500 z-10" style={{ width: `${current}%` }} />
+                        <div className="absolute top-0 left-0 h-full bg-primary/30 border-r-2 border-primary z-0" style={{ width: `${req}%` }} />
+                      </div>
+                      <div className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider w-16 text-center ${
+                        met ? "bg-primary/10 text-primary" : close ? "bg-warning/10 text-warning" : "bg-destructive/10 text-destructive"
+                      }`}>
+                        {met ? "Met" : close ? "Close" : "Gap"}
+                      </div>
+                    </div>
+                  );
+                })}
+                <div className="mt-6 pt-4 border-t flex gap-4 text-xs text-muted-foreground font-medium">
+                  <div className="flex items-center gap-1.5"><div className="w-3 h-1.5 bg-accent rounded-sm" /> Your level</div>
+                  <div className="flex items-center gap-1.5"><div className="w-3 h-1.5 bg-primary rounded-sm" /> Required</div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white border rounded-xl p-6 shadow-sm">
             <h3 className="font-display font-bold text-lg mb-6 flex items-center gap-2">
               <Radar className="w-5 h-5 text-primary" /> Skills Comparison
             </h3>

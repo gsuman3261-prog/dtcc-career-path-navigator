@@ -1,7 +1,16 @@
 import OpenAI from "openai";
 
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+let _openai: OpenAI | null = null;
+function getOpenAI(): OpenAI {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error("OpenAI API key is not configured. Please add your OPENAI_API_KEY in the Secrets tab.");
+  }
+  if (!_openai) {
+    _openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  }
+  return _openai;
+}
 
 interface MentorContext {
   userName: string;
@@ -38,7 +47,7 @@ export async function getMentorResponse(
 ): Promise<string> {
   const contextMessage = buildContextMessage(context);
 
-  const response = await openai.chat.completions.create({
+  const response = await getOpenAI().chat.completions.create({
     model: "gpt-5",
     messages: [
       { role: "system", content: SYSTEM_PROMPT },

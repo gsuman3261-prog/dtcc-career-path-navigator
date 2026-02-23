@@ -105,7 +105,7 @@ export function MentorChat() {
                       key={prompt}
                       onClick={() => sendMessage(prompt)}
                       className="block w-full text-left text-xs px-3 py-2 rounded-lg border border-border hover:border-primary/40 hover:bg-primary/5 transition-colors text-muted-foreground hover:text-foreground"
-                      data-testid={`starter-${prompt.slice(0, 20)}`}
+                      data-testid={`starter-prompt-${STARTER_PROMPTS.indexOf(prompt)}`}
                     >
                       {prompt}
                     </button>
@@ -115,7 +115,7 @@ export function MentorChat() {
             )}
 
             {messages.map((msg, i) => (
-              <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
+              <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`} data-testid={`message-${msg.role}-${i}`}>
                 <div
                   className={`max-w-[85%] px-3 py-2 rounded-xl text-sm leading-relaxed whitespace-pre-wrap ${
                     msg.role === "user"

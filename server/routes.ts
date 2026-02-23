@@ -125,8 +125,19 @@ export async function registerRoutes(
   app.post("/api/mentor/chat", async (req, res) => {
     try {
       const { userId, messages, targetRoleId } = req.body;
-      if (!userId || !messages || !Array.isArray(messages)) {
-        return res.status(400).json({ message: "userId and messages required" });
+      if (!userId || typeof userId !== "number") {
+        return res.status(400).json({ message: "Valid userId required" });
+      }
+      if (!messages || !Array.isArray(messages) || messages.length === 0) {
+        return res.status(400).json({ message: "Messages array required" });
+      }
+      const validRoles = ["user", "assistant"];
+      const sanitized = messages
+        .filter((m: any) => validRoles.includes(m.role) && typeof m.content === "string" && m.content.trim().length > 0)
+        .slice(-20)
+        .map((m: any) => ({ role: m.role, content: m.content.slice(0, 2000) }));
+      if (sanitized.length === 0) {
+        return res.status(400).json({ message: "At least one valid message required" });
       }
 
       const user = await storage.getUser(userId);
@@ -167,7 +178,7 @@ export async function registerRoutes(
 
       const activities = await storage.getActivities(userId);
 
-      const reply = await getMentorResponse(messages, {
+      const reply = await getMentorResponse(sanitized, {
         userName: user.name,
         currentRole,
         targetRole,

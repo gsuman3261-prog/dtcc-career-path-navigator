@@ -309,15 +309,25 @@ const SEED_COURSES = [
 export async function seedDatabase() {
   try {
     const existingRoles = await db.select().from(roles);
-    if (existingRoles.length === 0) {
+    const seedTitles = SEED_ROLES.map(r => r.title);
+    const existingTitles = existingRoles.map(r => r.title);
+    const dataOutdated = existingRoles.length === 0 ||
+      existingTitles.some(t => !seedTitles.includes(t)) ||
+      seedTitles.some(t => !existingTitles.includes(t));
+
+    if (dataOutdated) {
+      await db.delete(activities);
+      await db.delete(userSkills);
+      await db.delete(users);
+      await db.delete(courses);
+      await db.delete(roles);
+      console.log("Cleared outdated data, re-seeding...");
+
       await db.insert(roles).values(SEED_ROLES);
       console.log(`Seeded ${SEED_ROLES.length} roles`);
-    }
 
-    const existingUsers = await db.select().from(users);
-    if (existingUsers.length === 0) {
-      const insertedUsers = await db.insert(users).values(SEED_USERS).returning();
-      console.log(`Seeded ${insertedUsers.length} users`);
+      await db.insert(users).values(SEED_USERS);
+      console.log(`Seeded ${SEED_USERS.length} users`);
 
       for (const userSkillData of SEED_USER_SKILLS) {
         const skillRows = Object.entries(userSkillData.skills).map(([skillName, level]) => ({
@@ -341,14 +351,19 @@ export async function seedDatabase() {
         }
       }
       console.log("Seeded user activities");
+
+      await db.insert(courses).values(SEED_COURSES);
+      console.log(`Seeded ${SEED_COURSES.length} courses`);
     } else {
       for (const seedUser of SEED_USERS) {
-        const existing = existingUsers.find(u => u.id === SEED_USERS.indexOf(seedUser) + 1);
+        const idx = SEED_USERS.indexOf(seedUser) + 1;
+        const existing = (await db.select().from(users)).find(u => u.id === idx);
         if (existing && (existing.name !== seedUser.name || existing.email !== seedUser.email || existing.avatar !== seedUser.avatar || existing.currentRoleId !== seedUser.currentRoleId)) {
           await db.update(users).set({ name: seedUser.name, email: seedUser.email, avatar: seedUser.avatar, currentRoleId: seedUser.currentRoleId }).where(eq(users.id, existing.id));
         }
       }
-      const maxExistingId = Math.max(...existingUsers.map(u => u.id));
+      const existingUsers = await db.select().from(users);
+      const maxExistingId = existingUsers.length > 0 ? Math.max(...existingUsers.map(u => u.id)) : 0;
       const newUsers = SEED_USERS.filter((_, i) => i + 1 > maxExistingId);
       if (newUsers.length > 0) {
         const inserted = await db.insert(users).values(newUsers).returning();

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { api } from "@/lib/api";
 import { useUser } from "@/lib/user-context";
-import { ChevronRight, Star, ArrowRight, Sparkles, BookOpen } from "lucide-react";
+import { ChevronRight, Star, ArrowRight, Sparkles, BookOpen, CalendarDays, Target, CheckCircle2, Clock, TrendingUp, GraduationCap, Users, Briefcase, Award } from "lucide-react";
 
 const LEVEL_LABELS: Record<number, string> = {
   1: "Senior Analyst",
@@ -19,16 +19,131 @@ const LEVEL_COLORS: Record<number, { bg: string; border: string; text: string; a
   4: { bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-700", accent: "bg-amber-500" },
 };
 
+const ACTIVITY_SUGGESTIONS: Record<string, { icon: any; activities: string[] }> = {
+  "Java": { icon: GraduationCap, activities: ["Complete Advanced Java Certification", "Build a microservices project", "Contribute to internal Java codebase"] },
+  "Python": { icon: GraduationCap, activities: ["Python for Data Analysis course", "Automate a team workflow with Python", "Complete Python certification"] },
+  "SQL": { icon: GraduationCap, activities: ["Advanced SQL querying workshop", "Database optimization project", "SQL certification prep"] },
+  "Cloud (AWS/Azure)": { icon: GraduationCap, activities: ["AWS Solutions Architect certification", "Migrate a service to cloud", "Cloud security best practices course"] },
+  "Agile/Scrum": { icon: Users, activities: ["Certified Scrum Master training", "Lead a sprint as Scrum Master", "Agile coaching workshop"] },
+  "Communication": { icon: Users, activities: ["Presentation skills workshop", "Lead a cross-team initiative", "Executive communication course"] },
+  "Team Leadership": { icon: Users, activities: ["Leadership development program", "Mentor a junior colleague", "Lead a project team"] },
+  "Financial Markets": { icon: Briefcase, activities: ["Financial Markets Fundamentals course", "Shadow a trading operations team", "SIE or Series 99 exam prep"] },
+  "Regulatory Knowledge": { icon: Briefcase, activities: ["SEC/CFTC regulations training", "Compliance certification course", "Attend regulatory roundtable"] },
+  "Stakeholder Management": { icon: Users, activities: ["Stakeholder engagement workshop", "Lead client-facing meetings", "Cross-functional project lead role"] },
+  "Strategic Planning": { icon: TrendingUp, activities: ["Strategy & business planning course", "Develop a team roadmap", "Business case writing workshop"] },
+  "Product Strategy": { icon: TrendingUp, activities: ["Product management certification", "Define a product feature roadmap", "Customer discovery interviews"] },
+  "Cybersecurity": { icon: Award, activities: ["CISSP or CompTIA Security+ prep", "Security audit participation", "Incident response tabletop exercise"] },
+  "Blockchain/DLT": { icon: GraduationCap, activities: ["Blockchain fundamentals course", "DLT proof-of-concept project", "Attend industry DLT conference"] },
+  "Digital Assets": { icon: GraduationCap, activities: ["Digital assets & tokenization course", "Research paper on digital settlement", "Join DTCC digital assets working group"] },
+  "Data Analysis": { icon: GraduationCap, activities: ["Data analytics certification", "Build a dashboard for team metrics", "Statistical analysis workshop"] },
+  "Risk Modeling": { icon: Briefcase, activities: ["FRM certification prep", "Risk assessment project", "Quantitative risk modeling course"] },
+};
+
+function getActivitiesForSkill(skill: string): { icon: any; activities: string[] } {
+  if (ACTIVITY_SUGGESTIONS[skill]) return ACTIVITY_SUGGESTIONS[skill];
+  return { icon: GraduationCap, activities: [`${skill} online course or certification`, `Hands-on ${skill} project`, `Find a ${skill} mentor`] };
+}
+
+interface QuarterPlan {
+  quarter: string;
+  label: string;
+  focus: string;
+  skills: { skill: string; current: number; required: number; gap: number; priority: string; targetLevel: number; activities: string[]; icon: any }[];
+}
+
+function buildQuarterlyPlan(
+  gaps: { skill: string; current: number; required: number; gap: number; priority: string }[],
+): QuarterPlan[] {
+  const activeGaps = gaps.filter(g => g.gap > 0).sort((a, b) => b.gap - a.gap);
+  if (activeGaps.length === 0) return [];
+
+  const totalQuarters = Math.max(2, Math.min(4, Math.ceil(activeGaps.length / 2)));
+  const quarters: QuarterPlan[] = [];
+
+  const quarterLabels = ["Q1", "Q2", "Q3", "Q4"];
+  const quarterFocus = [
+    "Foundation & Quick Wins",
+    "Core Skill Building",
+    "Advanced Development",
+    "Mastery & Leadership",
+  ];
+
+  const skillsPerQuarter = Math.ceil(activeGaps.length / totalQuarters);
+
+  for (let q = 0; q < totalQuarters; q++) {
+    const start = q * skillsPerQuarter;
+    const end = Math.min(start + skillsPerQuarter, activeGaps.length);
+    const quarterSkills = activeGaps.slice(start, end);
+
+    const skills = quarterSkills.map(g => {
+      const increment = Math.min(g.gap, Math.ceil(g.gap * ((q + 1) / totalQuarters)));
+      const targetLevel = Math.min(g.required, g.current + increment);
+      const { icon, activities } = getActivitiesForSkill(g.skill);
+      return {
+        ...g,
+        targetLevel,
+        activities: activities.slice(0, 2),
+        icon,
+      };
+    });
+
+    quarters.push({
+      quarter: quarterLabels[q],
+      label: `Quarter ${q + 1}`,
+      focus: quarterFocus[q],
+      skills,
+    });
+  }
+
+  return quarters;
+}
+
 export default function Roadmap() {
-  const { currentUser, setTargetRoleId } = useUser();
+  const { currentUser, setTargetRoleId, targetRoleId: sharedTargetId } = useUser();
   const [, navigate] = useLocation();
   const [expandedDept, setExpandedDept] = useState<string | null>(null);
   const [selectedNode, setSelectedNode] = useState<number | null>(null);
+  const { currentUserId } = useUser();
 
   const { data: roles = [], isLoading } = useQuery({
     queryKey: ["/api/roles"],
     queryFn: api.roles.list,
   });
+
+  const { data: userSkillsData = [] } = useQuery({
+    queryKey: ["/api/user-skills", currentUserId],
+    queryFn: () => api.userSkills.list(currentUserId),
+  });
+
+  const userSkills = useMemo(() => {
+    const map: Record<string, number> = {};
+    userSkillsData.forEach((s: any) => { map[s.skillName] = s.level; });
+    return map;
+  }, [userSkillsData]);
+
+  const targetRole = useMemo(() => {
+    if (!sharedTargetId) return null;
+    return roles.find((r: any) => r.id === sharedTargetId);
+  }, [sharedTargetId, roles]);
+
+  const skillGaps = useMemo(() => {
+    if (!targetRole) return [];
+    return Object.entries(targetRole.skills)
+      .map(([skill, req]: [string, any]) => {
+        const current = userSkills[skill] || 0;
+        const gap = Math.max(0, req - current);
+        const pct = req > 0 ? (current / req) * 100 : 100;
+        let priority: string;
+        if (current >= req) priority = "Met";
+        else if (pct < 50) priority = "High";
+        else if (pct < 80) priority = "Medium";
+        else priority = "Low";
+        return { skill, required: req, current, gap, pct, priority };
+      })
+      .sort((a, b) => b.gap - a.gap);
+  }, [targetRole, userSkills]);
+
+  const quarterlyPlan = useMemo(() => buildQuarterlyPlan(skillGaps), [skillGaps]);
 
   const currentRole = useMemo(() => {
     if (!currentUser?.currentRoleId) return null;
@@ -395,6 +510,164 @@ export default function Roadmap() {
           )}
         </div>
       </div>
+
+      {targetRole && quarterlyPlan.length > 0 && (
+        <div className="mt-8 animate-in fade-in slide-in-from-bottom-4 duration-500" data-testid="quarterly-plan-section">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+              <CalendarDays className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h2 className="font-display text-2xl font-bold">Quarterly Development Plan</h2>
+              <p className="text-sm text-muted-foreground">
+                Your personalized plan to reach <span className="font-semibold text-foreground">{targetRole.title}</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-white border rounded-xl p-5 shadow-sm mb-6">
+            <div className="flex flex-wrap items-center gap-6">
+              <div className="flex items-center gap-2">
+                <Target className="w-4 h-4 text-primary" />
+                <span className="text-sm"><span className="font-semibold">{skillGaps.filter(g => g.gap > 0).length}</span> skills to develop</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-primary" />
+                <span className="text-sm"><span className="font-semibold">{quarterlyPlan.length} quarters</span> estimated timeline</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                <span className="text-sm"><span className="font-semibold">{skillGaps.filter(g => g.priority === "Met").length}</span> skills already met</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-amber-500" />
+                <span className="text-sm"><span className="font-semibold">{skillGaps.filter(g => g.priority === "High").length}</span> high priority gaps</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative">
+            <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary via-primary/50 to-emerald-500 hidden lg:block" />
+
+            <div className="space-y-6">
+              {quarterlyPlan.map((q, qi) => {
+                const quarterColors = [
+                  { bg: "bg-red-50", border: "border-red-200", text: "text-red-700", accent: "bg-red-500", light: "bg-red-100" },
+                  { bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-700", accent: "bg-amber-500", light: "bg-amber-100" },
+                  { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700", accent: "bg-blue-500", light: "bg-blue-100" },
+                  { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-700", accent: "bg-emerald-500", light: "bg-emerald-100" },
+                ];
+                const colors = quarterColors[qi] || quarterColors[0];
+
+                return (
+                  <div key={q.quarter} className="relative lg:pl-14" data-testid={`quarter-${q.quarter}`}>
+                    <div className={`absolute left-4 top-6 w-5 h-5 rounded-full ${colors.accent} border-2 border-white shadow-md z-10 hidden lg:flex items-center justify-center`}>
+                      <span className="text-[8px] font-bold text-white">{qi + 1}</span>
+                    </div>
+
+                    <div className={`bg-white border-2 ${colors.border} rounded-xl shadow-sm overflow-hidden`}>
+                      <div className={`${colors.bg} px-6 py-4 flex items-center justify-between`}>
+                        <div className="flex items-center gap-3">
+                          <span className={`px-3 py-1 rounded-full text-sm font-bold ${colors.accent} text-white`}>
+                            {q.quarter}
+                          </span>
+                          <div>
+                            <h3 className={`font-display font-bold text-base ${colors.text}`}>{q.focus}</h3>
+                            <p className="text-xs text-muted-foreground">{q.skills.length} skill{q.skills.length > 1 ? "s" : ""} to develop this quarter</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="p-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {q.skills.map((s) => {
+                            const Icon = s.icon;
+                            const progressPct = s.required > 0 ? Math.round((s.current / s.required) * 100) : 0;
+                            const targetPct = s.required > 0 ? Math.round((s.targetLevel / s.required) * 100) : 0;
+                            return (
+                              <div key={s.skill} className="border rounded-lg p-4 hover:shadow-sm transition-all" data-testid={`plan-skill-${s.skill}`}>
+                                <div className="flex items-start justify-between mb-3">
+                                  <div className="flex items-center gap-2">
+                                    <div className={`w-8 h-8 rounded-lg ${colors.light} flex items-center justify-center`}>
+                                      <Icon className={`w-4 h-4 ${colors.text}`} />
+                                    </div>
+                                    <div>
+                                      <h4 className="font-semibold text-sm">{s.skill}</h4>
+                                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold uppercase ${
+                                        s.priority === "High" ? "bg-red-100 text-red-700" :
+                                        s.priority === "Medium" ? "bg-amber-100 text-amber-700" :
+                                        "bg-blue-100 text-blue-700"
+                                      }`}>
+                                        {s.priority} priority
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div className="mb-3">
+                                  <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                                    <span>Current: {s.current}%</span>
+                                    <span>Target: {s.required}%</span>
+                                  </div>
+                                  <div className="h-2.5 bg-border rounded-full relative overflow-hidden">
+                                    <div className="absolute top-0 left-0 h-full bg-accent rounded-full z-10 transition-all" style={{ width: `${progressPct}%` }} />
+                                    <div className={`absolute top-0 left-0 h-full ${colors.accent} opacity-30 rounded-full`} style={{ width: `${targetPct}%` }} />
+                                  </div>
+                                  <div className="flex justify-between text-[10px] mt-1">
+                                    <span className="text-accent font-semibold">Now: {s.current}%</span>
+                                    <span className={`${colors.text} font-semibold`}>Q{qi + 1} goal: {s.targetLevel}%</span>
+                                  </div>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                  <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Suggested Activities</div>
+                                  {s.activities.map((activity, ai) => (
+                                    <div key={ai} className="flex items-start gap-2 text-xs text-muted-foreground" data-testid={`activity-${s.skill}-${ai}`}>
+                                      <CheckCircle2 className="w-3 h-3 mt-0.5 text-muted-foreground/50 flex-shrink-0" />
+                                      <span>{activity}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              <div className="relative lg:pl-14" data-testid="quarter-goal">
+                <div className="absolute left-4 top-6 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white shadow-md z-10 hidden lg:flex items-center justify-center">
+                  <CheckCircle2 className="w-3 h-3 text-white" />
+                </div>
+                <div className="bg-gradient-to-r from-emerald-50 to-primary/5 border-2 border-emerald-200 rounded-xl p-6 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <Award className="w-8 h-8 text-emerald-500" />
+                    <div>
+                      <h3 className="font-display font-bold text-base text-emerald-700">Goal: {targetRole.title}</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Complete all quarters to be fully prepared for your target role in {targetRole.dept}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!targetRole && (
+        <div className="mt-8 bg-gradient-to-br from-primary/5 to-accent/5 border border-dashed border-primary/30 rounded-xl p-8 text-center" data-testid="no-target-plan">
+          <CalendarDays className="w-10 h-10 mx-auto mb-3 text-primary/30" />
+          <h3 className="font-display font-bold text-lg mb-2">Quarterly Development Plan</h3>
+          <p className="text-sm text-muted-foreground max-w-md mx-auto">
+            Set a target role from the Role Library or click a role above to generate your personalized quarterly skill development plan.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

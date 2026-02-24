@@ -723,9 +723,9 @@ export default function Roadmap() {
             <div className="space-y-6">
               {quarterlyPlan.map((q, qi) => {
                 const quarterColors = [
-                  { bg: "bg-red-50", border: "border-red-200", text: "text-red-700", accent: "bg-red-500", light: "bg-red-100" },
-                  { bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-700", accent: "bg-amber-500", light: "bg-amber-100" },
-                  { bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700", accent: "bg-blue-500", light: "bg-blue-100" },
+                  { bg: "bg-sky-50", border: "border-sky-200", text: "text-sky-700", accent: "bg-sky-500", light: "bg-sky-100" },
+                  { bg: "bg-violet-50", border: "border-violet-200", text: "text-violet-700", accent: "bg-violet-500", light: "bg-violet-100" },
+                  { bg: "bg-teal-50", border: "border-teal-200", text: "text-teal-700", accent: "bg-teal-500", light: "bg-teal-100" },
                   { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-700", accent: "bg-emerald-500", light: "bg-emerald-100" },
                 ];
                 const colors = quarterColors[qi] || quarterColors[0];

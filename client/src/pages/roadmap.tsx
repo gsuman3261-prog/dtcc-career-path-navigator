@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useCallback, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { api } from "@/lib/api";
 import { useUser } from "@/lib/user-context";
-import { ChevronRight, Star, ArrowRight, Sparkles, BookOpen, CalendarDays, Target, CheckCircle2, Clock, TrendingUp, GraduationCap, Users, Briefcase, Award, ExternalLink } from "lucide-react";
+import { ChevronRight, Star, ArrowRight, Sparkles, BookOpen, CalendarDays, Target, CheckCircle2, Clock, TrendingUp, GraduationCap, Users, Briefcase, Award, ExternalLink, GripVertical, RotateCcw } from "lucide-react";
 
 interface ActivityItem {
   name: string;
@@ -235,7 +235,65 @@ export default function Roadmap() {
       .sort((a, b) => b.gap - a.gap);
   }, [targetRole, userSkills]);
 
-  const quarterlyPlan = useMemo(() => buildQuarterlyPlan(skillGaps), [skillGaps]);
+  const defaultPlan = useMemo(() => buildQuarterlyPlan(skillGaps), [skillGaps]);
+  const [customPlan, setCustomPlan] = useState<QuarterPlan[] | null>(null);
+  const [isCustomized, setIsCustomized] = useState(false);
+  const [dragSkill, setDragSkill] = useState<{ skill: string; fromQuarter: number } | null>(null);
+  const [dropTarget, setDropTarget] = useState<number | null>(null);
+
+  useEffect(() => {
+    setCustomPlan(null);
+    setIsCustomized(false);
+  }, [defaultPlan]);
+
+  const quarterlyPlan = customPlan || defaultPlan;
+
+  const handleDragStart = useCallback((skill: string, fromQuarter: number) => {
+    setDragSkill({ skill, fromQuarter });
+  }, []);
+
+  const handleDragOver = useCallback((e: React.DragEvent, quarterIndex: number) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    setDropTarget(quarterIndex);
+  }, []);
+
+  const handleDragLeave = useCallback(() => {
+    setDropTarget(null);
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent, toQuarter: number) => {
+    e.preventDefault();
+    setDropTarget(null);
+    if (!dragSkill || dragSkill.fromQuarter === toQuarter) {
+      setDragSkill(null);
+      return;
+    }
+
+    const plan = JSON.parse(JSON.stringify(customPlan || defaultPlan)) as QuarterPlan[];
+    const fromQ = plan[dragSkill.fromQuarter];
+    const toQ = plan[toQuarter];
+
+    const skillIndex = fromQ.skills.findIndex(s => s.skill === dragSkill.skill);
+    if (skillIndex === -1) { setDragSkill(null); return; }
+
+    const [movedSkill] = fromQ.skills.splice(skillIndex, 1);
+    toQ.skills.push(movedSkill);
+
+    setCustomPlan(plan);
+    setIsCustomized(true);
+    setDragSkill(null);
+  }, [dragSkill, customPlan, defaultPlan]);
+
+  const handleDragEnd = useCallback(() => {
+    setDragSkill(null);
+    setDropTarget(null);
+  }, []);
+
+  const resetPlan = useCallback(() => {
+    setCustomPlan(null);
+    setIsCustomized(false);
+  }, []);
 
   const currentRole = useMemo(() => {
     if (!currentUser?.currentRoleId) return null;
@@ -618,22 +676,39 @@ export default function Roadmap() {
           </div>
 
           <div className="bg-white border rounded-xl p-5 shadow-sm mb-6">
-            <div className="flex flex-wrap items-center gap-6">
-              <div className="flex items-center gap-2">
-                <Target className="w-4 h-4 text-primary" />
-                <span className="text-sm"><span className="font-semibold">{skillGaps.filter(g => g.gap > 0).length}</span> skills to develop</span>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-6">
+                <div className="flex items-center gap-2">
+                  <Target className="w-4 h-4 text-primary" />
+                  <span className="text-sm"><span className="font-semibold">{skillGaps.filter(g => g.gap > 0).length}</span> skills to develop</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-primary" />
+                  <span className="text-sm"><span className="font-semibold">{quarterlyPlan.length} quarters</span> estimated timeline</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                  <span className="text-sm"><span className="font-semibold">{skillGaps.filter(g => g.priority === "Met").length}</span> skills already met</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-amber-500" />
+                  <span className="text-sm"><span className="font-semibold">{skillGaps.filter(g => g.priority === "High").length}</span> high priority gaps</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-primary" />
-                <span className="text-sm"><span className="font-semibold">{quarterlyPlan.length} quarters</span> estimated timeline</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span className="text-sm"><span className="font-semibold">{skillGaps.filter(g => g.priority === "Met").length}</span> skills already met</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-amber-500" />
-                <span className="text-sm"><span className="font-semibold">{skillGaps.filter(g => g.priority === "High").length}</span> high priority gaps</span>
+              <div className="flex items-center gap-3">
+                {isCustomized && (
+                  <button
+                    onClick={resetPlan}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground bg-secondary hover:bg-secondary/80 rounded-lg border transition-colors"
+                    data-testid="btn-reset-plan"
+                  >
+                    <RotateCcw className="w-3 h-3" /> Reset to suggested
+                  </button>
+                )}
+                <div className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/5 border border-primary/20 rounded-lg">
+                  <GripVertical className="w-3 h-3 text-primary" />
+                  <span className="text-[11px] font-medium text-primary">Drag skills between quarters to customize</span>
+                </div>
               </div>
             </div>
           </div>
@@ -651,13 +726,26 @@ export default function Roadmap() {
                 ];
                 const colors = quarterColors[qi] || quarterColors[0];
 
+                const isDropping = dropTarget === qi;
+                const hasSkills = q.skills.length > 0;
+
                 return (
                   <div key={q.quarter} className="relative lg:pl-14" data-testid={`quarter-${q.quarter}`}>
                     <div className={`absolute left-4 top-6 w-5 h-5 rounded-full ${colors.accent} border-2 border-white shadow-md z-10 hidden lg:flex items-center justify-center`}>
                       <span className="text-[8px] font-bold text-white">{qi + 1}</span>
                     </div>
 
-                    <div className={`bg-white border-2 ${colors.border} rounded-xl shadow-sm overflow-hidden`}>
+                    <div
+                      className={`bg-white border-2 rounded-xl shadow-sm overflow-hidden transition-all ${
+                        isDropping
+                          ? "border-primary ring-2 ring-primary/20 shadow-lg"
+                          : colors.border
+                      }`}
+                      onDragOver={(e) => handleDragOver(e, qi)}
+                      onDragLeave={handleDragLeave}
+                      onDrop={(e) => handleDrop(e, qi)}
+                      data-testid={`quarter-drop-${q.quarter}`}
+                    >
                       <div className={`${colors.bg} px-6 py-4 flex items-center justify-between`}>
                         <div className="flex items-center gap-3">
                           <span className={`px-3 py-1 rounded-full text-sm font-bold ${colors.accent} text-white`}>
@@ -671,15 +759,42 @@ export default function Roadmap() {
                       </div>
 
                       <div className="p-6">
+                        {isDropping && (
+                          <div className="mb-4 border-2 border-dashed border-primary/40 bg-primary/5 rounded-lg p-3 text-center text-xs font-medium text-primary animate-in fade-in duration-200">
+                            Drop skill here to move it to {q.quarter}
+                          </div>
+                        )}
+                        {!hasSkills && !isDropping && (
+                          <div className="border-2 border-dashed border-border rounded-lg p-6 text-center text-xs text-muted-foreground">
+                            No skills assigned — drag a skill here from another quarter
+                          </div>
+                        )}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           {q.skills.map((s) => {
                             const Icon = s.icon;
                             const progressPct = s.required > 0 ? Math.round((s.current / s.required) * 100) : 0;
                             const targetPct = s.required > 0 ? Math.round((s.targetLevel / s.required) * 100) : 0;
+                            const isDragging = dragSkill?.skill === s.skill;
                             return (
-                              <div key={s.skill} className="border rounded-lg p-4 hover:shadow-sm transition-all" data-testid={`plan-skill-${s.skill}`}>
+                              <div
+                                key={s.skill}
+                                draggable
+                                onDragStart={(e) => {
+                                  e.dataTransfer.effectAllowed = "move";
+                                  e.dataTransfer.setData("text/plain", s.skill);
+                                  handleDragStart(s.skill, qi);
+                                }}
+                                onDragEnd={handleDragEnd}
+                                className={`border rounded-lg p-4 transition-all cursor-grab active:cursor-grabbing select-none ${
+                                  isDragging
+                                    ? "opacity-40 scale-95 border-primary/50 shadow-inner"
+                                    : "hover:shadow-sm hover:border-primary/30"
+                                }`}
+                                data-testid={`plan-skill-${s.skill}`}
+                              >
                                 <div className="flex items-start justify-between mb-3">
                                   <div className="flex items-center gap-2">
+                                    <GripVertical className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 cursor-grab active:cursor-grabbing" />
                                     <div className={`w-8 h-8 rounded-lg ${colors.light} flex items-center justify-center`}>
                                       <Icon className={`w-4 h-4 ${colors.text}`} />
                                     </div>

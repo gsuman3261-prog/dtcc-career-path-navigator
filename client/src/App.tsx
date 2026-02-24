@@ -8,6 +8,7 @@ import { UserProvider } from "@/lib/user-context";
 import NotFound from "@/pages/not-found";
 import { Layout } from "@/components/layout";
 import { MentorChat } from "@/components/mentor-chat";
+import { QuickTour, useTour } from "@/components/quick-tour";
 
 import Roles from "@/pages/roles";
 import GapAnalysis from "@/pages/gap-analysis";
@@ -26,9 +27,9 @@ function ScrollToTop() {
   return null;
 }
 
-function Router() {
+function Router({ onStartTour }: { onStartTour: () => void }) {
   return (
-    <Layout>
+    <Layout onStartTour={onStartTour}>
       <ScrollToTop />
       <Switch>
         <Route path="/" component={Roles}/>
@@ -46,13 +47,15 @@ function Router() {
 }
 
 function App() {
+  const { showTour, startTour, closeTour } = useTour();
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <UserProvider>
           <Toaster />
-          <Router />
+          <Router onStartTour={startTour} />
           <MentorChat />
+          {showTour && <QuickTour onClose={closeTour} />}
         </UserProvider>
       </TooltipProvider>
     </QueryClientProvider>

@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import dtccLogo from "@assets/dtcc_logo_1771887226692.png";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { FolderGit2, ChartBar, Map, CheckCircle2, ChevronDown, UserCircle, Milestone, Users, Compass } from "lucide-react";
+import { FolderGit2, ChartBar, Map, CheckCircle2, ChevronDown, UserCircle, Milestone, Users, Compass, HelpCircle } from "lucide-react";
 import { useUser } from "@/lib/user-context";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function Layout({ children }: { children: React.ReactNode }) {
+export function Layout({ children, onStartTour }: { children: React.ReactNode; onStartTour?: () => void }) {
   const [location] = useLocation();
   const { currentUser, users, setCurrentUserId } = useUser();
 
@@ -45,6 +45,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <div className="text-[11px] text-muted-foreground font-medium tracking-wide leading-tight">Depository Trust & Clearing Corporation</div>
           </div>
         </div>
+        <div className="flex items-center gap-3">
+          {onStartTour && (
+            <button
+              onClick={onStartTour}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-primary bg-secondary border border-border rounded-full hover:border-primary/40 transition-colors"
+              data-testid="btn-start-tour"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Quick Tour</span>
+            </button>
+          )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button className="flex items-center gap-3 bg-secondary border border-border rounded-full py-1.5 pl-1.5 pr-4 text-sm font-medium hover:border-primary/40 transition-colors cursor-pointer" data-testid="btn-user-switcher">
@@ -78,6 +89,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+        </div>
       </header>
 
       <nav className="flex gap-2 px-6 md:px-10 pt-5 border-b border-border bg-white overflow-x-auto">

@@ -1,18 +1,14 @@
-import { AzureOpenAI } from "openai";
+import OpenAI from "openai";
 
-let _client: AzureOpenAI | null = null;
-function getAzureClient(): AzureOpenAI {
-  if (!process.env.AZURE_OPENAI_API_KEY || !process.env.AZURE_OPENAI_ENDPOINT) {
-    throw new Error("Azure OpenAI credentials are not configured. Please add AZURE_OPENAI_API_KEY and AZURE_OPENAI_ENDPOINT in the Secrets tab.");
+let _openai: OpenAI | null = null;
+function getOpenAI(): OpenAI {
+  if (!process.env.OPENAI_API_KEY) {
+    throw new Error("OpenAI API key is not configured. Please add your OPENAI_API_KEY in the Secrets tab.");
   }
-  if (!_client) {
-    _client = new AzureOpenAI({
-      apiKey: process.env.AZURE_OPENAI_API_KEY,
-      endpoint: process.env.AZURE_OPENAI_ENDPOINT,
-      apiVersion: process.env.AZURE_OPENAI_API_VERSION || "2024-12-01-preview",
-    });
+  if (!_openai) {
+    _openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   }
-  return _client;
+  return _openai;
 }
 
 interface MentorContext {
@@ -50,9 +46,8 @@ export async function getMentorResponse(
 ): Promise<string> {
   const contextMessage = buildContextMessage(context);
 
-  const deploymentName = process.env.AZURE_OPENAI_DEPLOYMENT || "gpt-4o";
-  const response = await getAzureClient().chat.completions.create({
-    model: deploymentName,
+  const response = await getOpenAI().chat.completions.create({
+    model: "gpt-4o",
     messages: [
       { role: "system", content: SYSTEM_PROMPT },
       { role: "system", content: contextMessage },

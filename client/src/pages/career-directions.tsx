@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useCallback, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useUser } from "@/lib/user-context";
 import {
   Compass, Shield, BarChart3, Cpu, Users, TrendingUp, Briefcase,
   ChevronRight, Target, CheckCircle2, Clock, GraduationCap, Award,
-  ExternalLink, CalendarDays, Zap, ArrowRight, Layers
+  ExternalLink, CalendarDays, Zap, ArrowRight, Layers, GripVertical, RotateCcw
 } from "lucide-react";
 
 interface ActivityItem {
@@ -324,7 +324,61 @@ export default function CareerDirections() {
     return Math.round(total / directionGaps.length);
   }, [directionGaps]);
 
-  const quarterlyPlan = useMemo(() => buildQuarterlyPlan(directionGaps), [directionGaps]);
+  const defaultPlan = useMemo(() => buildQuarterlyPlan(directionGaps), [directionGaps]);
+  const [customPlan, setCustomPlan] = useState<QuarterPlan[] | null>(null);
+  const [isCustomized, setIsCustomized] = useState(false);
+  const [dragSkill, setDragSkill] = useState<{ skill: string; fromQuarter: number } | null>(null);
+  const [dropTarget, setDropTarget] = useState<number | null>(null);
+
+  useEffect(() => {
+    setCustomPlan(null);
+    setIsCustomized(false);
+  }, [defaultPlan]);
+
+  const quarterlyPlan = customPlan || defaultPlan;
+
+  const handleDragStart = useCallback((skill: string, fromQuarter: number) => {
+    setDragSkill({ skill, fromQuarter });
+  }, []);
+
+  const handleDragOver = useCallback((e: React.DragEvent, quarterIndex: number) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    setDropTarget(quarterIndex);
+  }, []);
+
+  const handleDragLeave = useCallback(() => {
+    setDropTarget(null);
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent, toQuarter: number) => {
+    e.preventDefault();
+    setDropTarget(null);
+    if (!dragSkill || dragSkill.fromQuarter === toQuarter) {
+      setDragSkill(null);
+      return;
+    }
+    const current = customPlan || defaultPlan;
+    const newPlan = current.map(q => ({ ...q, skills: [...q.skills] }));
+    const fromSkills = newPlan[dragSkill.fromQuarter].skills;
+    const skillIndex = fromSkills.findIndex(s => s.skill === dragSkill.skill);
+    if (skillIndex === -1) { setDragSkill(null); return; }
+    const [movedSkill] = fromSkills.splice(skillIndex, 1);
+    newPlan[toQuarter].skills.push(movedSkill);
+    setCustomPlan(newPlan);
+    setIsCustomized(true);
+    setDragSkill(null);
+  }, [dragSkill, customPlan, defaultPlan]);
+
+  const handleDragEnd = useCallback(() => {
+    setDragSkill(null);
+    setDropTarget(null);
+  }, []);
+
+  const handleReset = useCallback(() => {
+    setCustomPlan(null);
+    setIsCustomized(false);
+  }, []);
 
   const relatedRoles = useMemo(() => {
     if (!direction) return [];
@@ -540,20 +594,36 @@ export default function CareerDirections() {
               </div>
 
               <div className="bg-white border rounded-xl p-5 shadow-sm mb-5">
-                <div className="flex flex-wrap items-center gap-6">
-                  <div className="flex items-center gap-2">
-                    <Target className="w-4 h-4 text-primary" />
-                    <span className="text-sm"><span className="font-semibold">{directionGaps.filter(g => g.gap > 0).length}</span> skills to develop</span>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center gap-6">
+                    <div className="flex items-center gap-2">
+                      <Target className="w-4 h-4 text-primary" />
+                      <span className="text-sm"><span className="font-semibold">{directionGaps.filter(g => g.gap > 0).length}</span> skills to develop</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <CalendarDays className="w-4 h-4 text-primary" />
+                      <span className="text-sm"><span className="font-semibold">{quarterlyPlan.length}</span> quarters</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-primary" />
+                      <span className="text-sm">{direction.timelineEstimate}</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <CalendarDays className="w-4 h-4 text-primary" />
-                    <span className="text-sm"><span className="font-semibold">{quarterlyPlan.length}</span> quarters</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-primary" />
-                    <span className="text-sm">{direction.timelineEstimate}</span>
-                  </div>
+                  {isCustomized && (
+                    <button
+                      onClick={handleReset}
+                      className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
+                      data-testid="btn-reset-direction-plan"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" /> Reset to suggested
+                    </button>
+                  )}
                 </div>
+                {isCustomized && (
+                  <p className="text-[10px] text-amber-600 mt-2 font-medium">
+                    You've customized this plan. Skills can be dragged between quarters.
+                  </p>
+                )}
               </div>
 
               <div className="relative">
@@ -562,64 +632,123 @@ export default function CareerDirections() {
                 <div className="space-y-5">
                   {quarterlyPlan.map((q, qi) => {
                     const colors = quarterColors[qi] || quarterColors[0];
+                    const isDropping = dropTarget === qi;
+                    const hasSkills = q.skills.length > 0;
                     return (
                       <div key={q.quarter} className="relative lg:pl-14" data-testid={`direction-quarter-${q.quarter}`}>
                         <div className={`absolute left-4 top-6 w-5 h-5 rounded-full ${colors.accent} border-2 border-white shadow-md z-10 hidden lg:flex items-center justify-center`}>
                           <span className="text-[8px] font-bold text-white">{qi + 1}</span>
                         </div>
 
-                        <div className={`rounded-xl border-2 ${colors.border} ${colors.bg} p-5 shadow-sm`}>
-                          <div className="flex items-center justify-between mb-4">
-                            <div>
-                              <h3 className="font-display font-bold text-base flex items-center gap-2">
-                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${colors.light} ${colors.text}`}>
-                                  {q.quarter}
-                                </span>
-                                {q.focus}
-                              </h3>
-                              <p className="text-xs text-muted-foreground mt-1">{q.label} — Focus on {q.skills.length} skill{q.skills.length > 1 ? "s" : ""}</p>
-                            </div>
+                        <div
+                          className={`rounded-xl border-2 overflow-hidden transition-all shadow-sm ${
+                            isDropping
+                              ? "border-primary ring-2 ring-primary/20 shadow-lg"
+                              : colors.border
+                          }`}
+                          onDragOver={(e) => handleDragOver(e, qi)}
+                          onDragLeave={handleDragLeave}
+                          onDrop={(e) => handleDrop(e, qi)}
+                          data-testid={`direction-quarter-drop-${q.quarter}`}
+                        >
+                          <div className={`${colors.bg} px-5 py-4`}>
+                            <h3 className="font-display font-bold text-base flex items-center gap-2">
+                              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${colors.accent} text-white`}>
+                                {q.quarter}
+                              </span>
+                              {q.focus}
+                            </h3>
+                            <p className="text-xs text-muted-foreground mt-1">{q.skills.length} skill{q.skills.length !== 1 ? "s" : ""} to develop this quarter</p>
                           </div>
 
-                          <div className="space-y-3">
-                            {q.skills.map((s) => {
-                              const SkillIcon = s.icon;
-                              return (
-                                <div key={s.skill} className="bg-white rounded-lg p-3 border shadow-sm">
-                                  <div className="flex items-center justify-between mb-2">
-                                    <div className="flex items-center gap-2">
-                                      <SkillIcon className={`w-4 h-4 ${colors.text}`} />
-                                      <span className="font-semibold text-sm">{s.skill}</span>
+                          <div className="p-5 bg-white/50">
+                            {isDropping && (
+                              <div className="mb-4 border-2 border-dashed border-primary/40 bg-primary/5 rounded-lg p-3 text-center text-xs font-medium text-primary animate-in fade-in duration-200">
+                                Drop skill here to move it to {q.quarter}
+                              </div>
+                            )}
+                            {!hasSkills && !isDropping && (
+                              <div className="border-2 border-dashed border-border rounded-lg p-6 text-center text-xs text-muted-foreground">
+                                No skills assigned — drag a skill here from another quarter
+                              </div>
+                            )}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              {q.skills.map((s) => {
+                                const SkillIcon = s.icon;
+                                const progressPct = s.required > 0 ? Math.round((s.current / s.required) * 100) : 0;
+                                const targetPct = s.required > 0 ? Math.round((s.targetLevel / s.required) * 100) : 0;
+                                const isDragging = dragSkill?.skill === s.skill;
+                                return (
+                                  <div
+                                    key={s.skill}
+                                    draggable
+                                    onDragStart={(e) => {
+                                      e.dataTransfer.effectAllowed = "move";
+                                      e.dataTransfer.setData("text/plain", s.skill);
+                                      handleDragStart(s.skill, qi);
+                                    }}
+                                    onDragEnd={handleDragEnd}
+                                    className={`border rounded-lg p-4 transition-all cursor-grab active:cursor-grabbing select-none bg-white ${
+                                      isDragging
+                                        ? "opacity-40 scale-95 border-primary/50 shadow-inner"
+                                        : "hover:shadow-sm hover:border-primary/30"
+                                    }`}
+                                    data-testid={`direction-skill-drag-${s.skill}`}
+                                  >
+                                    <div className="flex items-start justify-between mb-3">
+                                      <div className="flex items-center gap-2">
+                                        <GripVertical className="w-4 h-4 text-muted-foreground/40 flex-shrink-0 cursor-grab active:cursor-grabbing" />
+                                        <div className={`w-8 h-8 rounded-lg ${colors.light} flex items-center justify-center`}>
+                                          <SkillIcon className={`w-4 h-4 ${colors.text}`} />
+                                        </div>
+                                        <div>
+                                          <h4 className="font-semibold text-sm">{s.skill}</h4>
+                                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold uppercase ${
+                                            s.priority === "High" ? "bg-red-100 text-red-700" :
+                                            s.priority === "Medium" ? "bg-amber-100 text-amber-700" :
+                                            "bg-sky-100 text-sky-700"
+                                          }`}>
+                                            {s.priority} priority
+                                          </span>
+                                        </div>
+                                      </div>
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-[10px] font-mono text-muted-foreground">{s.current} → {s.targetLevel}</span>
-                                      <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ${
-                                        s.priority === "High" ? "bg-red-100 text-red-700" :
-                                        s.priority === "Medium" ? "bg-amber-100 text-amber-700" :
-                                        "bg-sky-100 text-sky-700"
-                                      }`}>{s.priority}</span>
+
+                                    <div className="mb-3">
+                                      <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                                        <span>Current: {s.current}%</span>
+                                        <span>Target: {s.required}%</span>
+                                      </div>
+                                      <div className="h-2.5 bg-border rounded-full relative overflow-hidden">
+                                        <div className="absolute top-0 left-0 h-full bg-accent rounded-full z-10 transition-all" style={{ width: `${progressPct}%` }} />
+                                        <div className={`absolute top-0 left-0 h-full ${colors.accent} opacity-30 rounded-full`} style={{ width: `${targetPct}%` }} />
+                                      </div>
+                                      <div className="flex justify-between text-[10px] mt-1">
+                                        <span className="text-accent font-semibold">Now: {s.current}%</span>
+                                        <span className={`${colors.text} font-semibold`}>Q{qi + 1} goal: {s.targetLevel}%</span>
+                                      </div>
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                      <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Suggested Activities</div>
+                                      {s.activities.map((act, ai) => (
+                                        <a
+                                          key={ai}
+                                          href={act.url}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="flex items-start gap-2 text-xs text-primary hover:text-primary/80 hover:underline transition-colors group"
+                                          data-testid={`direction-activity-${s.skill}-${ai}`}
+                                        >
+                                          <ExternalLink className="w-3 h-3 mt-0.5 text-primary/50 group-hover:text-primary flex-shrink-0" />
+                                          <span>{act.name}</span>
+                                        </a>
+                                      ))}
                                     </div>
                                   </div>
-                                  <div className="h-1.5 bg-border rounded-full overflow-hidden mb-2">
-                                    <div className={`h-full rounded-full ${colors.accent}`} style={{ width: `${Math.min(100, s.pct)}%` }} />
-                                  </div>
-                                  <div className="space-y-1">
-                                    {s.activities.map((act, ai) => (
-                                      <a
-                                        key={ai}
-                                        href={act.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 hover:underline transition-colors"
-                                      >
-                                        <ExternalLink className="w-3 h-3 shrink-0" />
-                                        <span className="truncate">{act.name}</span>
-                                      </a>
-                                    ))}
-                                  </div>
-                                </div>
-                              );
-                            })}
+                                );
+                              })}
+                            </div>
                           </div>
                         </div>
                       </div>

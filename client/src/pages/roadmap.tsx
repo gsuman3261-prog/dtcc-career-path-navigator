@@ -3,7 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { api } from "@/lib/api";
 import { useUser } from "@/lib/user-context";
-import { ChevronRight, Star, ArrowRight, Sparkles, BookOpen, CalendarDays, Target, CheckCircle2, Clock, TrendingUp, GraduationCap, Users, Briefcase, Award } from "lucide-react";
+import { ChevronRight, Star, ArrowRight, Sparkles, BookOpen, CalendarDays, Target, CheckCircle2, Clock, TrendingUp, GraduationCap, Users, Briefcase, Award, ExternalLink } from "lucide-react";
+
+interface ActivityItem {
+  name: string;
+  url: string;
+}
 
 const LEVEL_LABELS: Record<number, string> = {
   1: "Senior Analyst",
@@ -19,36 +24,123 @@ const LEVEL_COLORS: Record<number, { bg: string; border: string; text: string; a
   4: { bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-700", accent: "bg-amber-500" },
 };
 
-const ACTIVITY_SUGGESTIONS: Record<string, { icon: any; activities: string[] }> = {
-  "Java": { icon: GraduationCap, activities: ["Complete Advanced Java Certification", "Build a microservices project", "Contribute to internal Java codebase"] },
-  "Python": { icon: GraduationCap, activities: ["Python for Data Analysis course", "Automate a team workflow with Python", "Complete Python certification"] },
-  "SQL": { icon: GraduationCap, activities: ["Advanced SQL querying workshop", "Database optimization project", "SQL certification prep"] },
-  "Cloud (AWS/Azure)": { icon: GraduationCap, activities: ["AWS Solutions Architect certification", "Migrate a service to cloud", "Cloud security best practices course"] },
-  "Agile/Scrum": { icon: Users, activities: ["Certified Scrum Master training", "Lead a sprint as Scrum Master", "Agile coaching workshop"] },
-  "Communication": { icon: Users, activities: ["Presentation skills workshop", "Lead a cross-team initiative", "Executive communication course"] },
-  "Team Leadership": { icon: Users, activities: ["Leadership development program", "Mentor a junior colleague", "Lead a project team"] },
-  "Financial Markets": { icon: Briefcase, activities: ["Financial Markets Fundamentals course", "Shadow a trading operations team", "SIE or Series 99 exam prep"] },
-  "Regulatory Knowledge": { icon: Briefcase, activities: ["SEC/CFTC regulations training", "Compliance certification course", "Attend regulatory roundtable"] },
-  "Stakeholder Management": { icon: Users, activities: ["Stakeholder engagement workshop", "Lead client-facing meetings", "Cross-functional project lead role"] },
-  "Strategic Planning": { icon: TrendingUp, activities: ["Strategy & business planning course", "Develop a team roadmap", "Business case writing workshop"] },
-  "Product Strategy": { icon: TrendingUp, activities: ["Product management certification", "Define a product feature roadmap", "Customer discovery interviews"] },
-  "Cybersecurity": { icon: Award, activities: ["CISSP or CompTIA Security+ prep", "Security audit participation", "Incident response tabletop exercise"] },
-  "Blockchain/DLT": { icon: GraduationCap, activities: ["Blockchain fundamentals course", "DLT proof-of-concept project", "Attend industry DLT conference"] },
-  "Digital Assets": { icon: GraduationCap, activities: ["Digital assets & tokenization course", "Research paper on digital settlement", "Join DTCC digital assets working group"] },
-  "Data Analysis": { icon: GraduationCap, activities: ["Data analytics certification", "Build a dashboard for team metrics", "Statistical analysis workshop"] },
-  "Risk Modeling": { icon: Briefcase, activities: ["FRM certification prep", "Risk assessment project", "Quantitative risk modeling course"] },
+const ACTIVITY_SUGGESTIONS: Record<string, { icon: any; activities: ActivityItem[] }> = {
+  "Java": { icon: GraduationCap, activities: [
+    { name: "Complete Advanced Java Certification", url: "https://www.coursera.org/specializations/java-programming" },
+    { name: "Java Microservices with Spring Boot", url: "https://www.udemy.com/course/microservices-with-spring-boot-and-spring-cloud/" },
+    { name: "Effective Java - Best Practices", url: "https://www.linkedin.com/learning/advanced-java-programming-2" },
+  ]},
+  "Python": { icon: GraduationCap, activities: [
+    { name: "Python for Data Analysis", url: "https://www.coursera.org/learn/python-data-analysis" },
+    { name: "Automate the Boring Stuff with Python", url: "https://www.udemy.com/course/automate/" },
+    { name: "Python Professional Certificate", url: "https://www.edx.org/professional-certificate/python-data-science" },
+  ]},
+  "SQL": { icon: GraduationCap, activities: [
+    { name: "Advanced SQL for Data Scientists", url: "https://www.coursera.org/learn/advanced-sql" },
+    { name: "SQL Performance Tuning", url: "https://www.linkedin.com/learning/advanced-sql-for-query-tuning-and-performance-optimization" },
+    { name: "SQL Certification Prep", url: "https://www.w3schools.com/sql/sql_certification.asp" },
+  ]},
+  "Cloud (AWS/Azure)": { icon: GraduationCap, activities: [
+    { name: "AWS Solutions Architect Certification", url: "https://aws.amazon.com/certification/certified-solutions-architect-associate/" },
+    { name: "Azure Fundamentals (AZ-900)", url: "https://learn.microsoft.com/en-us/certifications/azure-fundamentals/" },
+    { name: "Cloud Security Best Practices", url: "https://www.coursera.org/learn/cloud-security" },
+  ]},
+  "Agile/Scrum": { icon: Users, activities: [
+    { name: "Certified Scrum Master (CSM)", url: "https://www.scrumalliance.org/get-certified/scrum-master-track/certified-scrummaster" },
+    { name: "Agile with Atlassian Jira", url: "https://www.coursera.org/learn/agile-atlassian-jira" },
+    { name: "SAFe Agilist Certification", url: "https://scaledagile.com/training/leading-safe/" },
+  ]},
+  "Communication": { icon: Users, activities: [
+    { name: "Business Communication Skills", url: "https://www.coursera.org/specializations/business-english-networking" },
+    { name: "Executive Presentation Skills", url: "https://www.linkedin.com/learning/executive-presence-on-video-calls" },
+    { name: "Effective Business Writing", url: "https://www.edx.org/learn/business-writing" },
+  ]},
+  "Team Leadership": { icon: Users, activities: [
+    { name: "Leadership Development Program", url: "https://www.coursera.org/specializations/leading-teams" },
+    { name: "Coaching Skills for Managers", url: "https://www.linkedin.com/learning/coaching-skills-for-leaders-and-managers" },
+    { name: "Strategic Leadership & Management", url: "https://www.coursera.org/specializations/strategic-leadership" },
+  ]},
+  "Financial Markets": { icon: Briefcase, activities: [
+    { name: "Financial Markets (Yale)", url: "https://www.coursera.org/learn/financial-markets-global" },
+    { name: "SIE Exam Prep", url: "https://www.kaplanfinancial.com/securities/sie" },
+    { name: "Capital Markets Overview", url: "https://www.linkedin.com/learning/financial-markets-and-institutions" },
+  ]},
+  "Regulatory Knowledge": { icon: Briefcase, activities: [
+    { name: "Securities Industry Essentials", url: "https://www.finra.org/registration-exams-ce/qualification-exams/securities-industry-essentials-exam" },
+    { name: "Financial Regulation Fundamentals", url: "https://www.coursera.org/learn/financial-regulation" },
+    { name: "Compliance & Risk Management", url: "https://www.edx.org/learn/compliance" },
+  ]},
+  "Stakeholder Management": { icon: Users, activities: [
+    { name: "Stakeholder Management Strategy", url: "https://www.coursera.org/learn/stakeholder-management" },
+    { name: "Influencing Without Authority", url: "https://www.linkedin.com/learning/influencing-others" },
+    { name: "Negotiation & Conflict Resolution", url: "https://www.coursera.org/learn/negotiation" },
+  ]},
+  "Strategic Planning": { icon: TrendingUp, activities: [
+    { name: "Business Strategy Specialization", url: "https://www.coursera.org/specializations/business-strategy" },
+    { name: "Strategic Thinking Skills", url: "https://www.linkedin.com/learning/strategic-thinking" },
+    { name: "OKRs & Goal Setting", url: "https://www.coursera.org/learn/objectives-key-results" },
+  ]},
+  "Product Strategy": { icon: TrendingUp, activities: [
+    { name: "Product Management Certification", url: "https://www.coursera.org/professional-certificates/google-product-management" },
+    { name: "Digital Product Management", url: "https://www.coursera.org/specializations/uva-darden-digital-product-management" },
+    { name: "Product-Led Growth Strategy", url: "https://www.linkedin.com/learning/product-management-building-a-product-strategy" },
+  ]},
+  "Cybersecurity": { icon: Award, activities: [
+    { name: "CompTIA Security+ Certification", url: "https://www.comptia.org/certifications/security" },
+    { name: "Cybersecurity Specialization", url: "https://www.coursera.org/specializations/cyber-security" },
+    { name: "CISSP Certification Prep", url: "https://www.isc2.org/certifications/cissp" },
+  ]},
+  "Blockchain/DLT": { icon: GraduationCap, activities: [
+    { name: "Blockchain Specialization", url: "https://www.coursera.org/specializations/blockchain" },
+    { name: "Ethereum & Smart Contracts", url: "https://www.udemy.com/course/ethereum-and-solidity-the-complete-developers-guide/" },
+    { name: "DLT in Financial Services", url: "https://www.edx.org/learn/blockchain/the-linux-foundation-blockchain-understanding-its-uses-and-implications" },
+  ]},
+  "Digital Assets": { icon: GraduationCap, activities: [
+    { name: "Digital Assets & Tokenization", url: "https://www.coursera.org/learn/digital-assets" },
+    { name: "Crypto & Digital Assets Overview", url: "https://www.linkedin.com/learning/cryptocurrency-foundations" },
+    { name: "DTCC Digital Assets Working Group", url: "https://www.dtcc.com/dtcc-connection/articles/2023/september/06/digital-assets" },
+  ]},
+  "Data Analysis": { icon: GraduationCap, activities: [
+    { name: "Google Data Analytics Certificate", url: "https://www.coursera.org/professional-certificates/google-data-analytics" },
+    { name: "Data Visualization with Tableau", url: "https://www.coursera.org/specializations/data-visualization" },
+    { name: "Excel to SQL for Data Analysis", url: "https://www.linkedin.com/learning/transition-from-excel-to-sql" },
+  ]},
+  "Risk Modeling": { icon: Briefcase, activities: [
+    { name: "FRM Certification Prep", url: "https://www.garp.org/frm" },
+    { name: "Risk Management Specialization", url: "https://www.coursera.org/specializations/financialengineering" },
+    { name: "Quantitative Risk Analysis", url: "https://www.edx.org/learn/risk-management" },
+  ]},
+  "Budget Management": { icon: Briefcase, activities: [
+    { name: "Financial Planning & Budgeting", url: "https://www.coursera.org/learn/financial-planning-budgeting" },
+    { name: "Corporate Finance Fundamentals", url: "https://www.linkedin.com/learning/corporate-finance-foundations" },
+    { name: "Cost Management Strategies", url: "https://www.edx.org/learn/corporate-finance" },
+  ]},
+  "Project Management": { icon: Award, activities: [
+    { name: "Google Project Management Certificate", url: "https://www.coursera.org/professional-certificates/google-project-management" },
+    { name: "PMP Certification Prep", url: "https://www.pmi.org/certifications/project-management-pmp" },
+    { name: "Project Management Fundamentals", url: "https://www.linkedin.com/learning/project-management-foundations-4" },
+  ]},
+  "Process Improvement": { icon: TrendingUp, activities: [
+    { name: "Lean Six Sigma Green Belt", url: "https://www.coursera.org/specializations/six-sigma-green-belt" },
+    { name: "Business Process Management", url: "https://www.linkedin.com/learning/business-process-improvement" },
+    { name: "Continuous Improvement Foundations", url: "https://www.edx.org/learn/process-improvement" },
+  ]},
 };
 
-function getActivitiesForSkill(skill: string): { icon: any; activities: string[] } {
+function getActivitiesForSkill(skill: string): { icon: any; activities: ActivityItem[] } {
   if (ACTIVITY_SUGGESTIONS[skill]) return ACTIVITY_SUGGESTIONS[skill];
-  return { icon: GraduationCap, activities: [`${skill} online course or certification`, `Hands-on ${skill} project`, `Find a ${skill} mentor`] };
+  return { icon: GraduationCap, activities: [
+    { name: `${skill} online course`, url: `https://www.coursera.org/search?query=${encodeURIComponent(skill)}` },
+    { name: `Hands-on ${skill} project`, url: `https://www.linkedin.com/learning/search?keywords=${encodeURIComponent(skill)}` },
+    { name: `Find a ${skill} mentor`, url: `https://www.udemy.com/courses/search/?q=${encodeURIComponent(skill)}` },
+  ]};
 }
 
 interface QuarterPlan {
   quarter: string;
   label: string;
   focus: string;
-  skills: { skill: string; current: number; required: number; gap: number; priority: string; targetLevel: number; activities: string[]; icon: any }[];
+  skills: { skill: string; current: number; required: number; gap: number; priority: string; targetLevel: number; activities: ActivityItem[]; icon: any }[];
 }
 
 function buildQuarterlyPlan(
@@ -622,10 +714,17 @@ export default function Roadmap() {
                                 <div className="space-y-1.5">
                                   <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Suggested Activities</div>
                                   {s.activities.map((activity, ai) => (
-                                    <div key={ai} className="flex items-start gap-2 text-xs text-muted-foreground" data-testid={`activity-${s.skill}-${ai}`}>
-                                      <CheckCircle2 className="w-3 h-3 mt-0.5 text-muted-foreground/50 flex-shrink-0" />
-                                      <span>{activity}</span>
-                                    </div>
+                                    <a
+                                      key={ai}
+                                      href={activity.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="flex items-start gap-2 text-xs text-primary hover:text-primary/80 hover:underline transition-colors group"
+                                      data-testid={`activity-${s.skill}-${ai}`}
+                                    >
+                                      <ExternalLink className="w-3 h-3 mt-0.5 text-primary/50 group-hover:text-primary flex-shrink-0" />
+                                      <span>{activity.name}</span>
+                                    </a>
                                   ))}
                                 </div>
                               </div>

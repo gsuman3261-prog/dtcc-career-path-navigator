@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import dtccLogo from "@assets/dtcc_logo_1771887226692.png";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { FolderGit2, ChartBar, Map, CheckCircle2, ChevronDown, UserCircle, Milestone, Users } from "lucide-react";
+import { FolderGit2, ChartBar, Map, CheckCircle2, ChevronDown, UserCircle, Milestone, Users, Compass } from "lucide-react";
 import { useUser } from "@/lib/user-context";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -29,6 +29,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { href: "/gap-analysis", label: "Gap Analysis", icon: ChartBar },
     { href: "/career-path", label: "Career Path", icon: Map },
     { href: "/roadmap", label: "Roadmap", icon: Milestone },
+    { href: "/career-directions", label: "Career Directions", icon: Compass },
     { href: "/progress", label: "Progress", icon: CheckCircle2 },
     { href: "/profile", label: "My Profile", icon: UserCircle },
     ...(isManager ? [{ href: "/team", label: "My Team", icon: Users }] : []),

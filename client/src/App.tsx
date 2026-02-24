@@ -16,6 +16,7 @@ import Progress from "@/pages/progress";
 import Profile from "@/pages/profile";
 import Roadmap from "@/pages/roadmap";
 import TeamDashboard from "@/pages/team";
+import CareerDirections from "@/pages/career-directions";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -34,6 +35,7 @@ function Router() {
         <Route path="/gap-analysis" component={GapAnalysis}/>
         <Route path="/career-path" component={CareerPath}/>
         <Route path="/roadmap" component={Roadmap}/>
+        <Route path="/career-directions" component={CareerDirections}/>
         <Route path="/progress" component={Progress}/>
         <Route path="/profile" component={Profile}/>
         <Route path="/team" component={TeamDashboard}/>

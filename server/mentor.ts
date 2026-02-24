@@ -1,14 +1,23 @@
-import OpenAI from "openai";
+import Anthropic from '@anthropic-ai/sdk';
 
-let _openai: OpenAI | null = null;
-function getOpenAI(): OpenAI {
-  if (!process.env.OPENAI_API_KEY) {
-    throw new Error("OpenAI API key is not configured. Please add your OPENAI_API_KEY in the Secrets tab.");
+/*
+ * Anthropic Claude integration for Virtual Mentor AI
+ * The newest Anthropic model is "claude-sonnet-4-20250514".
+ */
+
+// <important_do_not_delete>
+const DEFAULT_MODEL_STR = "claude-sonnet-4-20250514";
+// </important_do_not_delete>
+
+let _anthropic: Anthropic | null = null;
+function getAnthropic(): Anthropic {
+  if (!process.env.ANTHROPIC_API_KEY) {
+    throw new Error("Anthropic API key is not configured. Please add your ANTHROPIC_API_KEY in the Secrets tab.");
   }
-  if (!_openai) {
-    _openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  if (!_anthropic) {
+    _anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
   }
-  return _openai;
+  return _anthropic;
 }
 
 interface MentorContext {
@@ -45,18 +54,17 @@ export async function getMentorResponse(
   context: MentorContext
 ): Promise<string> {
   const contextMessage = buildContextMessage(context);
+  const systemPrompt = SYSTEM_PROMPT + "\n\n" + contextMessage;
 
-  const response = await getOpenAI().chat.completions.create({
-    model: "gpt-4o",
-    messages: [
-      { role: "system", content: SYSTEM_PROMPT },
-      { role: "system", content: contextMessage },
-      ...messages,
-    ],
+  const response = await getAnthropic().messages.create({
+    model: DEFAULT_MODEL_STR,
     max_tokens: 1024,
+    system: systemPrompt,
+    messages: messages.map(m => ({ role: m.role, content: m.content })),
   });
 
-  return response.choices[0].message.content || "I'm sorry, I couldn't generate a response. Please try again.";
+  const textBlock = response.content.find(block => block.type === "text");
+  return textBlock?.text || "I'm sorry, I couldn't generate a response. Please try again.";
 }
 
 function buildContextMessage(ctx: MentorContext): string {

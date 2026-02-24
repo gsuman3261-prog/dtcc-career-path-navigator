@@ -229,14 +229,6 @@ export function QuickTour({ onClose }: { onClose: () => void }) {
 export function useTour() {
   const [showTour, setShowTour] = useState(false);
 
-  useEffect(() => {
-    const seen = localStorage.getItem(TOUR_SEEN_KEY);
-    if (!seen) {
-      const timer = setTimeout(() => setShowTour(true), 800);
-      return () => clearTimeout(timer);
-    }
-  }, []);
-
   const startTour = useCallback(() => setShowTour(true), []);
   const closeTour = useCallback(() => setShowTour(false), []);
 

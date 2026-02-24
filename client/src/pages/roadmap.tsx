@@ -270,7 +270,11 @@ export default function Roadmap() {
       return;
     }
 
-    const plan = JSON.parse(JSON.stringify(customPlan || defaultPlan)) as QuarterPlan[];
+    const source = customPlan || defaultPlan;
+    const plan: QuarterPlan[] = source.map(q => ({
+      ...q,
+      skills: q.skills.map(s => ({ ...s, activities: [...s.activities] })),
+    }));
     const fromQ = plan[dragSkill.fromQuarter];
     const toQ = plan[toQuarter];
 

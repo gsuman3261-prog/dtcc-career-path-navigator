@@ -398,7 +398,13 @@ export default function Roadmap() {
                     <div
                       key={role.id}
                       className={`relative pl-12 cursor-pointer group`}
-                      onClick={() => setSelectedNode(selectedNode === role.id ? null : role.id)}
+                      onClick={() => {
+                        const newSelected = selectedNode === role.id ? null : role.id;
+                        setSelectedNode(newSelected);
+                        if (!isCurrent && newSelected) {
+                          setTargetRoleId(role.id);
+                        }
+                      }}
                       data-testid={`roadmap-node-${role.id}`}
                     >
                       <div className={`absolute left-3 top-4 w-5 h-5 rounded-full border-2 flex items-center justify-center z-10 ${
@@ -499,7 +505,11 @@ export default function Roadmap() {
                               }`}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setSelectedNode(selectedNode === role.id ? null : role.id);
+                                const newSelected = selectedNode === role.id ? null : role.id;
+                                setSelectedNode(newSelected);
+                                if (newSelected) {
+                                  setTargetRoleId(role.id);
+                                }
                               }}
                               data-testid={`cross-role-${role.id}`}
                             >
@@ -675,6 +685,10 @@ export default function Roadmap() {
               <h2 className="font-display text-2xl font-bold">Quarterly Development Plan</h2>
               <p className="text-sm text-muted-foreground">
                 Your personalized plan to reach <span className="font-semibold text-foreground">{targetRole.title}</span>
+                <span className="mx-1.5">&middot;</span>
+                <span>{targetRole.dept}</span>
+                <span className="mx-1.5">&middot;</span>
+                <span>{targetRole.yrs} experience</span>
               </p>
             </div>
           </div>
